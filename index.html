@@ -748,6 +748,20 @@
         return `<div class="important-item"><div><div class="item-name">${escapeHtml(item.title)}</div><div class="item-meta">${escapeHtml(meta)}</div></div><div class="item-right"><span class="status ${status.kind}">${escapeHtml(status.label)}</span><button class="round-action" data-action="edit-important" data-id="${item.id}" aria-label="Sửa">···</button></div></div>`;
       }).join('')}</div>`;
     }
+    function orderTasksForDisplay(tasks) {
+      // Giữ BHA độc lập để có checkbox và lịch lặp riêng, nhưng hiển thị ngay sau dòng skincare.
+      // Chỉ sắp xếp bản sao dùng để render; không thay đổi thứ tự dữ liệu đã lưu.
+      const ordered=[...(tasks||[])];
+      const bhaIndex=ordered.findIndex(t=>t.weeklyRuleId==='weekly-bha' || /^Dùng BHA\s*2%$/i.test(String(t.title||'').trim()));
+      if (bhaIndex < 0) return ordered;
+      const skincareIndex=ordered.findIndex(t=>/skincare|tẩy trang/i.test(String(t.title||'')));
+      if (skincareIndex < 0 || bhaIndex === skincareIndex+1) return ordered;
+      const [bha]=ordered.splice(bhaIndex,1);
+      const newSkincareIndex=ordered.findIndex(t=>/skincare|tẩy trang/i.test(String(t.title||'')));
+      ordered.splice(newSkincareIndex+1,0,bha);
+      return ordered;
+    }
+
     function renderSchedule(date) {
       const blocks=getBlocks(date);
       if(!blocks.length) return `<div class="empty">Ngày này chưa có khung giờ nào. Bạn có thể thêm khung giờ mới.</div>`;
@@ -756,7 +770,7 @@
       const previousDow=DAY_NAMES[parseDate(previousDate).getDay()];
       return `${renderOverlapWarnings(blocks,previousBlocks,previousDow)}<div class="schedule-list">${blocks.sort((a,b)=>a.start.localeCompare(b.start)).map(b=>{
         const duration=blockHours(b.start,b.end);
-        const tasks=b.tasks||[];
+        const tasks=orderTasksForDisplay(b.tasks||[]);
         const planned=plannedHours(tasks), available=Number(duration), hasPlan=tasks.some(t=>Number(t.duration)>0);
         const planning=hasPlan ? (planned>available+0.001 ? `<div class="block-planning over">Đã phân bổ <strong>${formatHours(planned)} giờ</strong> / ${formatHours(available)} giờ · Vượt ${formatHours(planned-available)} giờ</div>` : `<div class="block-planning free">Đã phân bổ <strong>${formatHours(planned)} giờ</strong> / ${formatHours(available)} giờ${available-planned>0.001?' · Còn trống '+formatHours(available-planned)+' giờ':''}</div>`) : '';
         return `<section class="block-card" data-block="${b.id}">
@@ -840,7 +854,7 @@
           <div class="settings-row"><div><strong>Khôi phục lịch mẫu</strong><p>Đưa lịch mặc định và các quy tắc lặp về ban đầu. Không xóa việc quan trọng.</p></div><button class="button danger" data-action="restore-templates">Khôi phục</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Thời gian biểu cá nhân · phiên bản 1.2<br>Thiết kế light, tối ưu cho điện thoại, có thể sử dụng offline sau khi cài đặt lần đầu.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Thời gian biểu cá nhân · phiên bản 1.2.1<br>Thiết kế light, tối ưu cho điện thoại, có thể sử dụng offline sau khi cài đặt lần đầu.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 

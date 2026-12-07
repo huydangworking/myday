@@ -73,3 +73,12 @@ Nếu bạn đã cài bản 1.0, hãy tải bản ZIP mới và upload các file
 ### Kiểm tra bản 1.2
 
 Đã kiểm tra cú pháp JavaScript, cấu trúc HTML, chuyển đổi dữ liệu mẫu bản cũ, giữ lại việc quan trọng/lịch ngoại lệ/checklist, kiểm tra file sao lưu, tính thời lượng, cảnh báo chồng lấn cùng ngày và qua ngày, tên tuần và dựng HTML các màn hình bằng kiểm thử logic. Chưa xác nhận cài đặt trên điện thoại Android thực tế.
+
+
+## Bản sửa hiển thị 1.2.1
+
+- Công việc định kỳ **Dùng BHA 2%** được hiển thị ngay sau dòng Skincare trong khung giờ buổi tối, thay vì nằm cuối danh sách.
+- BHA vẫn là một dòng riêng, có checkbox và lịch lặp theo thứ riêng; chỉ thứ tự hiển thị thay đổi, không chỉnh sửa hay xóa dữ liệu đã lưu.
+- Tăng cache Service Worker để điện thoại nhận bản giao diện mới.
+
+**Cập nhật:** upload đè `index.html`, `sw.js`, `README.md` lên repository GitHub hiện tại và commit. Không xóa dữ liệu trang web hoặc gỡ ứng dụng. Đóng hẳn ứng dụng rồi mở lại sau khi GitHub Pages cập nhật.
