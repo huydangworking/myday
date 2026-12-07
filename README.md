@@ -32,15 +32,15 @@ Nếu repository là project site, các đường dẫn trong ứng dụng đã 
 
 ## Ghi chú
 
-- Lịch mặc định đã được nhập theo nội dung người dùng cung cấp.
-- Thứ 5 hiện có cả ngày tập A và ngày tập C vì lịch ban đầu ghi cả hai. Có thể sửa trong Cài đặt.
+- Ở phiên bản hiện tại 1.2.3, lịch được làm trống để người dùng tự thiết lập; 8 mốc giờ ban đầu vẫn được giữ dưới dạng khung rỗng.
+- Công việc lặp theo thứ có thể tự tạo trong Cài đặt, nhưng không có quy tắc mẫu nào được bật sẵn.
 - Ứng dụng hiện lưu checklist theo từng ngày; việc đánh dấu hoàn thành một ngày không làm thay đổi mẫu lịch.
 - Ứng dụng chưa có thông báo đẩy, đồng bộ giữa nhiều thiết bị hoặc tài khoản trực tuyến.
 
 
 ## Công việc lặp theo thứ (v1.1)
 
-Trong **Cài đặt → Công việc lặp theo thứ**, bạn có thể sửa tên, khung giờ và chọn nhiều ngày cho cùng một công việc. Thay đổi được áp dụng đồng thời lên lịch mặc định của các ngày đã chọn; lịch riêng của một ngày không bị ghi đè. BHA, lịch tập A/B/C và cạo râu đã được đưa vào bộ quản lý này.
+Trong **Cài đặt → Công việc lặp theo thứ**, bạn có thể sửa tên, khung giờ và chọn nhiều ngày cho cùng một công việc. Thay đổi được áp dụng đồng thời lên lịch mặc định của các ngày đã chọn; lịch riêng của một ngày không bị ghi đè. Bạn có thể tự thêm các công việc như BHA, lịch tập hoặc cạo râu vào bộ quản lý này; phiên bản 1.2.3 không điền sẵn các quy tắc mẫu.
 
 
 ## Cập nhật phiên bản
@@ -99,3 +99,25 @@ Nếu bạn đã cài bản 1.0, hãy tải bản ZIP mới và upload các file
 ### Kiểm tra bản 1.2.2
 
 Đã kiểm tra cú pháp JavaScript, xác nhận không còn hàm tự động sắp xếp BHA, kiểm tra logic kéo trước/sau mục tiêu và nút chuyển lên/xuống, kiểm tra lưu thứ tự ở lịch mặc định/ngày ngoại lệ, kiểm tra bảo toàn vị trí công việc lặp khi đồng bộ quy tắc. Chưa kiểm thử thao tác cảm ứng trên điện thoại Android thực tế.
+
+
+## Phiên bản 1.2.3 – Không gian làm việc trống
+
+Bản này xóa toàn bộ nội dung mẫu cũ để người dùng thiết lập lại từ đầu:
+
+- Các công việc bên trong mọi khung giờ được xóa.
+- Tất cả quy tắc lặp theo thứ (BHA, lịch tập, cạo râu…) được xóa.
+- Danh sách Việc quan trọng được làm trống.
+- Lịch ngoại lệ và dấu hoàn thành cũ được xóa.
+- Giữ lại 8 khung giờ trống mỗi ngày: 05:30–07:30, 07:30–08:30, 08:30–12:00, 12:00–13:30, 13:30–17:30, 17:30–20:00, 20:00–23:00 và 23:00–05:30. Bạn có thể sửa, xóa hoặc thêm khung giờ.
+
+### Cập nhật từ bản 1.2.2
+
+1. Trước khi cập nhật, nên xuất file JSON trong ứng dụng để có thêm một bản sao lưu do bạn tự giữ.
+2. Tải ZIP 1.2.3, giải nén và upload các file trong thư mục `thoi-gian-bieu-pwa` đè lên file cũ ở thư mục gốc repository.
+3. Commit changes. Giữ nguyên repository, địa chỉ GitHub Pages và dữ liệu trình duyệt. Không gỡ ứng dụng và không xóa dữ liệu Chrome.
+4. Mở lại ứng dụng khi GitHub Pages đã cập nhật. Lần mở đầu tiên, ứng dụng sẽ tự sao lưu trạng thái cũ vào bộ nhớ cục bộ rồi làm trống lịch để bắt đầu lại.
+
+Ứng dụng chỉ thực hiện làm trống tự động một lần. Cờ `blankSetupVersion` được lưu cùng dữ liệu, vì vậy những lần mở sau sẽ giữ nguyên các công việc mới bạn tự tạo. Bản sao lưu trước khi làm trống được lưu trong bộ nhớ cục bộ của trình duyệt; nên giữ thêm file JSON xuất thủ công ở bước 1.
+
+Trong **Cài đặt → Dữ liệu → Làm trống thiết lập**, bạn cũng có thể chủ động làm trống lại. Thao tác này sao lưu trạng thái hiện tại trước, giữ nguyên các mốc giờ và xóa nội dung công việc, danh sách quan trọng, quy tắc lặp, lịch ngoại lệ cùng dấu hoàn thành. Có thể dùng Hoàn tác ngay sau thao tác.

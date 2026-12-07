@@ -267,56 +267,27 @@
     function block(start,end,title,tasks) { return { id:uid(), start,end,title, tasks:tasks.map(x=>task(x[0],x[1])) }; }
 
     function buildDefaultTemplates() {
+      // Giữ lại các khung giờ trống để người dùng tự thiết lập từ đầu.
+      // Không điền sẵn tên khung hay công việc mẫu.
+      const timeSlots = [
+        ['05:30','07:30'],
+        ['07:30','08:30'],
+        ['08:30','12:00'],
+        ['12:00','13:30'],
+        ['13:30','17:30'],
+        ['17:30','20:00'],
+        ['20:00','23:00'],
+        ['23:00','05:30']
+      ];
       const templates = {};
       for (let dow=0; dow<=6; dow++) {
-        // Các công việc có ngày lặp riêng (BHA, tập A/B/C, cạo râu)
-        // được quản lý trong weeklyRules để có thể đổi nhiều thứ cùng lúc.
-        const evening = [];
-        evening.push(['Ăn tối','']);
-        templates[dow] = [
-          block('05:30','07:30','Buổi sáng',[
-            ['Ôn lại kiến thức','0.5'],
-            ['Nghỉ ngơi và uống một cốc nước ấm',''],
-            ['Drawing Camp','0.5'],
-            ['Làm việc cho kênh YouTube 1/2/3','1']
-          ]),
-          block('07:30','08:30','Chuẩn bị ngày mới',[
-            ['Đánh răng → ăn sáng → tập thể dục cho mặt',''],
-            ['Skincare: sữa rửa mặt → 20% nia → kem dưỡng',''],
-            ['Uống thuốc bổ mắt','']
-          ]),
-          block('08:30','12:00','Làm việc',[
-            ['Làm việc kênh YouTube 1','3.5']
-          ]),
-          block('12:00','13:30','Nghỉ trưa',[
-            ['Ăn trưa → ngủ ngắn','0.5']
-          ]),
-          block('13:30','17:30','Làm việc',[
-            ['Làm việc kênh YouTube 2','3']
-          ]),
-          block('17:30','20:00','Chiều tối',evening),
-          block('20:00','23:00','Làm việc',[
-            ['Làm việc kênh YouTube 3','3']
-          ]),
-          block('23:00','05:30','Cuối ngày',[
-            ['Đánh răng → tập thể dục cho mặt',''],
-            ['Skincare: tẩy trang → sữa rửa mặt → 20% nia → kem dưỡng',''],
-            ['Ngủ','6']
-          ])
-        ];
+        templates[dow] = timeSlots.map(([start,end]) => block(start,end,'',[]));
       }
       return templates;
     }
 
     function buildDefaultWeeklyRules() {
-      return [
-        {id:'weekly-bha',title:'Dùng BHA 2%',start:'23:00',end:'05:30',weekdays:[2,4,6],duration:''},
-        {id:'weekly-workout-a',title:'Tập thể lực: ngày A',start:'17:30',end:'20:00',weekdays:[1,4],duration:''},
-        {id:'weekly-workout-b',title:'Tập thể lực: ngày B',start:'17:30',end:'20:00',weekdays:[2,5],duration:''},
-        {id:'weekly-workout-c',title:'Tập thể lực: ngày C',start:'17:30',end:'20:00',weekdays:[4,6],duration:''},
-        {id:'weekly-workout-rest',title:'Tập thể lực: ngày nghỉ',start:'17:30',end:'20:00',weekdays:[0],duration:''},
-        {id:'weekly-shave',title:'Cạo râu',start:'17:30',end:'20:00',weekdays:[2,6],duration:''}
-      ];
+      return [];
     }
 
     function syncWeeklyRuleIntoTemplates(templates, rule) {
@@ -362,18 +333,12 @@
       weeklyRules.forEach(rule=>syncWeeklyRuleIntoTemplates(templates,rule));
       return {
         version:3,
+        blankSetupVersion:1,
         templates,
         weeklyRules,
         exceptions:{},
         completions:{},
-        important:[
-          {id:uid(),title:'Dọn phòng',kind:'interval',intervalDays:15,dueDate:'2026-12-12',lastDone:'2026-11-27',history:['2026-11-27'],archived:false},
-          {id:uid(),title:'Bấm móng tay',kind:'interval',intervalDays:15,dueDate:'2026-12-07',lastDone:'2026-11-22',history:['2026-11-22'],archived:false},
-          {id:uid(),title:'Hớt tóc',kind:'interval',intervalDays:45,dueDate:'2027-01-05',lastDone:'2026-11-21',history:['2026-11-21'],archived:false},
-          {id:uid(),title:'Nước nhỏ mắt',kind:'interval',intervalDays:29,dueDate:'2026-12-30',lastDone:'2026-12-01',history:['2026-12-01'],archived:false},
-          {id:uid(),title:'Trả nợ',kind:'monthly',monthDay:5,dueDate:'2026-12-05',lastDone:'',history:[],archived:false,description:'Ngày 5 hằng tháng'},
-          {id:uid(),title:'Uống một cốc nước sau 1 giờ làm việc',kind:'note',description:'Ghi nhớ khi làm việc; ứng dụng hiện chưa bật thông báo tự động.',archived:false,history:[]}
-        ]
+        important:[]
       };
     }
 
@@ -396,6 +361,7 @@
       });
     }
     let pendingMigrationBackup = null;
+    let pendingBlankSetupBackup = null;
     async function loadState() {
       await openDb();
       let dbValue = null, localValue = null;
@@ -414,6 +380,12 @@
       const localStamp=Date.parse(localValue?.updatedAt||'')||0;
       const value=(localValue && localStamp>dbStamp) ? localValue : (dbValue || localValue);
       if (value) {
+        // Lần cập nhật đầu tiên sang bản trống: sao lưu nguyên trạng dữ liệu cũ,
+        // sau đó tạo không gian làm việc mới nhưng giữ lại các khung giờ rỗng.
+        if (Number(value.blankSetupVersion || 0) < 1) {
+          pendingBlankSetupBackup = JSON.parse(JSON.stringify(value));
+          return initialState();
+        }
         const needsMigration = Number(value.version || 0) < 3 || !Array.isArray(value.weeklyRules);
         if (needsMigration) pendingMigrationBackup = JSON.parse(JSON.stringify(value));
         return normalizeState(value);
@@ -537,6 +509,7 @@
         merged.weeklyRules.forEach(rule=>syncWeeklyRuleIntoTemplates(merged.templates,rule));
       }
       merged.version=3;
+      merged.blankSetupVersion=1;
       return merged;
     }
 
@@ -576,6 +549,8 @@
     async function persist() {
       const payload=JSON.parse(JSON.stringify(state));
       payload.version=3;
+      payload.blankSetupVersion=1;
+      state.blankSetupVersion=1;
       payload.updatedAt=new Date().toISOString();
       let saved=false;
       if (db) {
@@ -874,10 +849,10 @@
         <section class="panel"><div class="panel-head"><div><h2>Dữ liệu</h2><div class="panel-kicker">Dữ liệu được lưu trên thiết bị này</div></div></div>
           <div class="settings-row"><div><strong>Sao lưu dữ liệu</strong><p>Tải xuống một file JSON chứa lịch và công việc.</p></div><button class="button soft" data-action="export">Xuất file</button></div>
           <div class="settings-row"><div><strong>Khôi phục dữ liệu</strong><p>Nhập file JSON đã xuất trước đó.</p></div><button class="button" data-action="import">Chọn file</button></div>
-          <div class="settings-row"><div><strong>Khôi phục lịch mẫu</strong><p>Đưa lịch mặc định và các quy tắc lặp về ban đầu. Không xóa việc quan trọng.</p></div><button class="button danger" data-action="restore-templates">Khôi phục</button></div>
+          <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Giữ lại các khung giờ rỗng để bạn tự thiết lập.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Thời gian biểu cá nhân · phiên bản 1.2.2<br>Thiết kế light, tối ưu cho điện thoại, có thể sử dụng offline sau khi cài đặt lần đầu.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Thời gian biểu cá nhân · phiên bản 1.2.3<br>Thiết kế light, tối ưu cho điện thoại, có thể sử dụng offline sau khi cài đặt lần đầu.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -1222,7 +1197,7 @@
         case 'select-template-day':selectedTemplateDay=Number(el.dataset.day);render();break;
         case 'export':exportData();break;
         case 'import':$('#importFile')?.click();break;
-        case 'restore-templates':confirmModal('Khôi phục lịch mẫu','Lịch mặc định và các quy tắc lặp của tất cả các thứ sẽ trở về ban đầu. Các ngoại lệ theo ngày cũng sẽ bị xóa. Việc quan trọng vẫn được giữ nguyên.','Khôi phục',()=>{state.templates=buildDefaultTemplates();state.weeklyRules=buildDefaultWeeklyRules();state.weeklyRules.forEach(rule=>syncWeeklyRule(rule));state.exceptions={};state.completions={};checkpoint('Đã khôi phục lịch mẫu');render();},true);break;
+        case 'restore-templates':confirmModal('Làm trống toàn bộ thiết lập','Tất cả công việc trong khung giờ, công việc lặp, việc quan trọng, lịch riêng và dấu hoàn thành sẽ bị xóa khỏi không gian làm việc hiện tại. Các mốc giờ 05:30–07:30, 07:30–08:30… vẫn được giữ dưới dạng khung trống. Ứng dụng sẽ sao lưu dữ liệu hiện tại trước khi làm trống.','Làm trống',async()=>{const previous=JSON.parse(JSON.stringify(state));const backupSaved=await saveSafetyCopy('pre-manual-blank-reset',previous);if(!backupSaved){showToast('Không tạo được bản sao lưu. Dữ liệu hiện tại chưa bị thay đổi.',false);return;}undoSnapshot=previous;state=initialState();lastSavedState=JSON.parse(JSON.stringify(previous));checkpoint('Đã làm trống. Lịch cũ đã được sao lưu trên thiết bị.');render();},true);break;
         case 'reset-exception':confirmModal('Dùng lại lịch mặc định','Bạn muốn xóa lịch riêng của ngày này và dùng lại lịch mặc định?', 'Dùng lịch mặc định',()=>{delete state.exceptions[selectedDate];checkpoint('Đã khôi phục lịch mặc định');render();});break;
         case 'close-modal':closeModal();break;
       }
@@ -1287,6 +1262,18 @@
 
     async function boot() {
       state=await loadState();
+      if (pendingBlankSetupBackup) {
+        const backupSaved=await saveSafetyCopy('pre-blank-setup-backup',pendingBlankSetupBackup);
+        if (backupSaved) {
+          pendingBlankSetupBackup=null;
+          const blankSaved=await persist();
+          if (blankSaved) showToast('Đã làm trống thiết lập cũ. Các khung giờ vẫn được giữ để bạn tự thêm công việc.',false);
+        } else {
+          state=normalizeState(pendingBlankSetupBackup);
+          state.blankSetupVersion=0;
+          showToast('Không tạo được bản sao lưu nên dữ liệu cũ được giữ nguyên. Hãy xuất file JSON trước khi làm trống.',false);
+        }
+      }
       if (pendingMigrationBackup) {
         const backupSaved=await saveSafetyCopy('pre-v1-2-backup',pendingMigrationBackup);
         if (backupSaved) {
