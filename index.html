@@ -101,17 +101,35 @@
     .block-actions { display:flex; gap:5px; }
     .mini-icon { border:0; background:transparent; color:var(--muted); padding:4px 6px; font-size:14px; border-radius:8px; }
     .task-list { list-style:none; padding:5px 12px 7px; margin:0; }
-    .task-row { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:8px; align-items:start; padding:8px 0; border-bottom:1px solid #f0f2f0; }
+    .task-row { display:grid; grid-template-columns:20px 22px minmax(0,1fr) auto; gap:6px; align-items:start; padding:8px 0; border-bottom:1px solid #f0f2f0; position:relative; background:var(--surface); }
     .task-row:last-child { border-bottom:0; }
+    .task-row.dragging { opacity:.42; }
+    .task-row.drop-before::before, .task-row.drop-after::after { content:""; position:absolute; left:0; right:0; height:3px; background:var(--accent); border-radius:99px; pointer-events:none; }
+    .task-row.drop-before::before { top:-2px; }
+    .task-row.drop-after::after { bottom:-2px; }
     .task-check { appearance:none; width:17px; height:17px; margin:1px 0 0; border:1.5px solid #c6cec7; border-radius:5px; background:white; position:relative; cursor:pointer; }
     .task-check:checked { background:var(--accent); border-color:var(--accent); }
     .task-check:checked::after { content:"✓"; color:white; position:absolute; inset:-2px 0 0; text-align:center; font-size:13px; font-weight:800; }
-    .task-label { font-size:12px; font-weight:570; overflow-wrap:anywhere; }
+    .task-drag-handle { border:0; background:transparent; color:#879188; padding:0; min-width:22px; min-height:26px; font-size:17px; line-height:1; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; border-radius:7px; }
+    .task-drag-handle:active { background:var(--surface-2); color:var(--accent); cursor:grabbing; }
+    .task-label { font-size:12px; font-weight:570; overflow-wrap:anywhere; padding-top:2px; }
     .task-label.completed { color:#9aa39b; text-decoration:line-through; }
-    .task-duration { color:var(--muted); font-size:10px; white-space:nowrap; padding-top:2px; }
+    .task-actions { display:flex; align-items:center; gap:2px; min-width:0; }
+    .task-duration { color:var(--muted); font-size:10px; white-space:nowrap; padding:3px 2px 0; }
+    .task-order-btn { width:23px; height:25px; display:grid; place-items:center; padding:0; border:0; border-radius:6px; background:transparent; color:var(--muted); font-size:13px; line-height:1; }
+    .task-order-btn:disabled { opacity:.25; cursor:default; }
+    .task-order-btn:not(:disabled):active { background:var(--surface-2); color:var(--accent); }
+    .task-edit-btn { padding:3px 4px; }
     .task-empty { color:var(--muted); font-size:12px; padding:12px; }
-    .block-foot { display:flex; justify-content:flex-end; padding:0 12px 9px; }
-    .add-inline { border:0; background:transparent; color:var(--accent); font-size:11px; font-weight:750; padding:4px; }
+    .block-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 12px 9px; }
+    .reorder-hint { color:var(--muted); font-size:9px; }
+    .add-inline { border:0; background:transparent; color:var(--accent); font-size:11px; font-weight:750; padding:4px; white-space:nowrap; }
+    @media (max-width:390px) {
+      .task-row { grid-template-columns:18px 20px minmax(0,1fr) auto; gap:4px; }
+      .task-actions { gap:0; }
+      .task-order-btn { width:20px; }
+      .task-duration { font-size:9px; }
+    }
     .week-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
     .week-day-card { border:1px solid var(--line); background:var(--surface); border-radius:15px; padding:12px; text-align:left; color:var(--text); min-height:120px; }
     .week-day-card.active { border-color:var(--accent); background:var(--accent-soft); }
@@ -302,14 +320,18 @@
     }
 
     function syncWeeklyRuleIntoTemplates(templates, rule) {
-      const previousIds = {};
+      const previousPositions = {};
+      let preferredPosition = null;
       for (let dow=0; dow<=6; dow++) {
         for (const b of (templates[dow]||[])) {
           const kept=[];
-          for (const t of (b.tasks||[])) {
-            if (t.weeklyRuleId===rule.id) previousIds[dow]=t.id;
-            else kept.push(t);
-          }
+          (b.tasks||[]).forEach((t,index)=>{
+            if (t.weeklyRuleId===rule.id) {
+              const position={id:t.id,blockId:b.id,start:b.start,end:b.end,index};
+              previousPositions[dow]=position;
+              if (!preferredPosition) preferredPosition=position;
+            } else kept.push(t);
+          });
           b.tasks=kept;
         }
       }
@@ -323,7 +345,10 @@
           templates[dow].push(target);
         }
         target.tasks ||= [];
-        target.tasks.push({id:previousIds[dow]||uid(),title:rule.title,duration:String(rule.duration||''),activeDays:null,weeklyRuleId:rule.id});
+        const previous=previousPositions[dow];
+        const preferredIndex=previous ? previous.index : (preferredPosition ? preferredPosition.index : target.tasks.length);
+        const insertAt=Math.max(0,Math.min(target.tasks.length,preferredIndex));
+        target.tasks.splice(insertAt,0,{id:previous?.id||uid(),title:rule.title,duration:String(rule.duration||''),activeDays:null,weeklyRuleId:rule.id});
       }
     }
 
@@ -748,19 +773,6 @@
         return `<div class="important-item"><div><div class="item-name">${escapeHtml(item.title)}</div><div class="item-meta">${escapeHtml(meta)}</div></div><div class="item-right"><span class="status ${status.kind}">${escapeHtml(status.label)}</span><button class="round-action" data-action="edit-important" data-id="${item.id}" aria-label="Sửa">···</button></div></div>`;
       }).join('')}</div>`;
     }
-    function orderTasksForDisplay(tasks) {
-      // Giữ BHA độc lập để có checkbox và lịch lặp riêng, nhưng hiển thị ngay sau dòng skincare.
-      // Chỉ sắp xếp bản sao dùng để render; không thay đổi thứ tự dữ liệu đã lưu.
-      const ordered=[...(tasks||[])];
-      const bhaIndex=ordered.findIndex(t=>t.weeklyRuleId==='weekly-bha' || /^Dùng BHA\s*2%$/i.test(String(t.title||'').trim()));
-      if (bhaIndex < 0) return ordered;
-      const skincareIndex=ordered.findIndex(t=>/skincare|tẩy trang/i.test(String(t.title||'')));
-      if (skincareIndex < 0 || bhaIndex === skincareIndex+1) return ordered;
-      const [bha]=ordered.splice(bhaIndex,1);
-      const newSkincareIndex=ordered.findIndex(t=>/skincare|tẩy trang/i.test(String(t.title||'')));
-      ordered.splice(newSkincareIndex+1,0,bha);
-      return ordered;
-    }
 
     function renderSchedule(date) {
       const blocks=getBlocks(date);
@@ -770,17 +782,28 @@
       const previousDow=DAY_NAMES[parseDate(previousDate).getDay()];
       return `${renderOverlapWarnings(blocks,previousBlocks,previousDow)}<div class="schedule-list">${blocks.sort((a,b)=>a.start.localeCompare(b.start)).map(b=>{
         const duration=blockHours(b.start,b.end);
-        const tasks=orderTasksForDisplay(b.tasks||[]);
+        // Hiển thị đúng thứ tự đã lưu; người dùng có thể tự kéo hoặc dùng nút ↑ ↓ để sắp xếp.
+        const tasks=b.tasks||[];
         const planned=plannedHours(tasks), available=Number(duration), hasPlan=tasks.some(t=>Number(t.duration)>0);
         const planning=hasPlan ? (planned>available+0.001 ? `<div class="block-planning over">Đã phân bổ <strong>${formatHours(planned)} giờ</strong> / ${formatHours(available)} giờ · Vượt ${formatHours(planned-available)} giờ</div>` : `<div class="block-planning free">Đã phân bổ <strong>${formatHours(planned)} giờ</strong> / ${formatHours(available)} giờ${available-planned>0.001?' · Còn trống '+formatHours(available-planned)+' giờ':''}</div>`) : '';
         return `<section class="block-card" data-block="${b.id}">
           <div class="block-head"><div><div><span class="block-time">${escapeHtml(b.start)} – ${escapeHtml(b.end)}</span><span class="block-duration">${duration} giờ${b.end<=b.start?' · sang ngày mai':''}</span></div>${b.title?`<div class="block-label">${escapeHtml(b.title)}</div>`:''}</div><div class="block-actions"><button class="mini-icon" data-action="edit-block" data-block-id="${b.id}" aria-label="Sửa khung giờ">✎</button><button class="mini-icon" data-action="delete-block" data-block-id="${b.id}" aria-label="Xóa khung giờ">×</button></div></div>
           ${tasks.length?`<ul class="task-list">${tasks.map(t=>{
             const done=isTaskDone(date,t.id);
-            return `<li class="task-row"><input class="task-check" type="checkbox" ${done?'checked':''} data-action="toggle-task" data-task-id="${t.id}" aria-label="Đánh dấu hoàn thành"><span class="task-label ${done?'completed':''}">${escapeHtml(t.title)}</span><span class="task-duration">${t.duration?escapeHtml(t.duration)+' giờ':''} <button class="mini-icon" data-action="edit-task" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Sửa công việc">✎</button></span></li>`;
+            const taskIndex=tasks.findIndex(item=>item.id===t.id);
+            return `<li class="task-row" data-task-row data-block-id="${b.id}" data-task-id="${t.id}">
+              <input class="task-check" type="checkbox" ${done?'checked':''} data-action="toggle-task" data-task-id="${t.id}" aria-label="Đánh dấu hoàn thành">
+              <button type="button" class="task-drag-handle" data-task-drag aria-label="Giữ và kéo để đổi thứ tự" title="Giữ và kéo để đổi thứ tự">⠿</button>
+              <span class="task-label ${done?'completed':''}">${escapeHtml(t.title)}</span>
+              <span class="task-actions"><span class="task-duration">${t.duration?escapeHtml(t.duration)+' giờ':''}</span>
+                <button type="button" class="task-order-btn" data-action="move-task" data-direction="up" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển lên trước" title="Chuyển lên trước" ${taskIndex===0?'disabled':''}>↑</button>
+                <button type="button" class="task-order-btn" data-action="move-task" data-direction="down" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển xuống sau" title="Chuyển xuống sau" ${taskIndex===tasks.length-1?'disabled':''}>↓</button>
+                <button class="mini-icon task-edit-btn" data-action="edit-task" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Sửa công việc">✎</button>
+              </span>
+            </li>`;
           }).join('')}</ul>`:`<div class="task-empty">Chưa có công việc trong khung giờ này.</div>`}
           ${planning}
-          <div class="block-foot"><button class="add-inline" data-action="add-task" data-block-id="${b.id}">+ Thêm công việc</button></div>
+          <div class="block-foot">${tasks.length>1?'<span class="reorder-hint">Giữ ⠿ để kéo đổi thứ tự</span>':'<span></span>'}<button class="add-inline" data-action="add-task" data-block-id="${b.id}">+ Thêm công việc</button></div>
         </section>`;
       }).join('')}</div>`;
     }
@@ -854,7 +877,7 @@
           <div class="settings-row"><div><strong>Khôi phục lịch mẫu</strong><p>Đưa lịch mặc định và các quy tắc lặp về ban đầu. Không xóa việc quan trọng.</p></div><button class="button danger" data-action="restore-templates">Khôi phục</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Thời gian biểu cá nhân · phiên bản 1.2.1<br>Thiết kế light, tối ưu cho điện thoại, có thể sử dụng offline sau khi cài đặt lần đầu.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Thời gian biểu cá nhân · phiên bản 1.2.2<br>Thiết kế light, tối ưu cho điện thoại, có thể sử dụng offline sau khi cài đặt lần đầu.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -973,6 +996,47 @@
         closeModal();if(isTemplate)add('template');else askEditScope('Thêm công việc vào đâu?',add);
       });
     }
+    function reorderTaskArray(tasks,sourceTaskId,targetTaskId,placeBefore=true) {
+      const sourceIndex=tasks.findIndex(t=>t.id===sourceTaskId);
+      const targetIndex=tasks.findIndex(t=>t.id===targetTaskId);
+      if(sourceIndex<0 || targetIndex<0 || sourceIndex===targetIndex) return false;
+      const [moving]=tasks.splice(sourceIndex,1);
+      const newTargetIndex=tasks.findIndex(t=>t.id===targetTaskId);
+      if(newTargetIndex<0) return false;
+      tasks.splice(newTargetIndex+(placeBefore?0:1),0,moving);
+      return true;
+    }
+
+    function shiftTaskArray(tasks,taskId,direction) {
+      const index=tasks.findIndex(t=>t.id===taskId);
+      const next=index+(direction==='up'?-1:1);
+      if(index<0 || next<0 || next>=tasks.length) return false;
+      [tasks[index],tasks[next]]=[tasks[next],tasks[index]];
+      return true;
+    }
+
+    function saveReorderedBlocks(blocks) {
+      askEditScope('Lưu thứ tự công việc mới?',scope=>{
+        saveBlocksForScope(scope,blocks);
+        checkpoint('Đã cập nhật thứ tự công việc');
+        render();
+      });
+    }
+
+    function applyTaskOrder(date,blockId,sourceTaskId,targetTaskId,placeBefore) {
+      const blocks=getBlocks(date);
+      const targetBlock=blocks.find(b=>b.id===blockId);
+      if(!targetBlock || !reorderTaskArray(targetBlock.tasks||[],sourceTaskId,targetTaskId,placeBefore)) return;
+      saveReorderedBlocks(blocks);
+    }
+
+    function moveTaskBy(blockId,taskId,direction) {
+      const blocks=getBlocks(selectedDate);
+      const b=blocks.find(x=>x.id===blockId);
+      if(!b || !shiftTaskArray(b.tasks||[],taskId,direction)) return;
+      saveReorderedBlocks(blocks);
+    }
+
     function toggleTask(date,taskId,checked) {
       const key=taskCompletionKey(date,taskId);
       if(checked) state.completions[key]=true; else delete state.completions[key];
@@ -1154,6 +1218,7 @@
         case 'delete-block':deleteBlock(blockId,false);break;
         case 'add-task':addTask(blockId,false);break;
         case 'edit-task':editTask(blockId,taskId,false);break;
+        case 'move-task':moveTaskBy(blockId,taskId,el.dataset.direction);break;
         case 'select-template-day':selectedTemplateDay=Number(el.dataset.day);render();break;
         case 'export':exportData();break;
         case 'import':$('#importFile')?.click();break;
@@ -1162,6 +1227,46 @@
         case 'close-modal':closeModal();break;
       }
     }
+
+    let activeTaskDrag=null;
+    function clearTaskDragVisuals() {
+      $$('.task-row.dragging, .task-row.drop-before, .task-row.drop-after').forEach(row=>row.classList.remove('dragging','drop-before','drop-after'));
+    }
+    document.addEventListener('pointerdown',e=>{
+      const handle=e.target.closest('[data-task-drag]');
+      if(!handle || activeTaskDrag || (e.pointerType==='mouse' && e.button!==0)) return;
+      const row=handle.closest('[data-task-row]');
+      if(!row) return;
+      activeTaskDrag={pointerId:e.pointerId,blockId:row.dataset.blockId,taskId:row.dataset.taskId,row,targetTaskId:null,placeBefore:true};
+      row.classList.add('dragging');
+      try { handle.setPointerCapture(e.pointerId); } catch(_) {}
+      e.preventDefault();
+    });
+    document.addEventListener('pointermove',e=>{
+      if(!activeTaskDrag || e.pointerId!==activeTaskDrag.pointerId) return;
+      const element=document.elementFromPoint(e.clientX,e.clientY);
+      const targetRow=element?.closest?.('[data-task-row]');
+      clearTaskDragVisuals();
+      activeTaskDrag.row.classList.add('dragging');
+      if(!targetRow || targetRow===activeTaskDrag.row || targetRow.dataset.blockId!==activeTaskDrag.blockId || targetRow.parentElement!==activeTaskDrag.row.parentElement) {
+        activeTaskDrag.targetTaskId=null;
+        return;
+      }
+      const rect=targetRow.getBoundingClientRect();
+      const placeBefore=e.clientY < rect.top + rect.height/2;
+      activeTaskDrag.targetTaskId=targetRow.dataset.taskId;
+      activeTaskDrag.placeBefore=placeBefore;
+      targetRow.classList.add(placeBefore?'drop-before':'drop-after');
+    });
+    function finishTaskDrag(e,cancelled=false) {
+      if(!activeTaskDrag || (e && e.pointerId!==activeTaskDrag.pointerId)) return;
+      const drag=activeTaskDrag;
+      activeTaskDrag=null;
+      clearTaskDragVisuals();
+      if(!cancelled && drag.targetTaskId) applyTaskOrder(selectedDate,drag.blockId,drag.taskId,drag.targetTaskId,drag.placeBefore);
+    }
+    document.addEventListener('pointerup',e=>finishTaskDrag(e,false));
+    document.addEventListener('pointercancel',e=>finishTaskDrag(e,true));
 
     document.addEventListener('click',e=>{
       const actionEl=e.target.closest('[data-action]');

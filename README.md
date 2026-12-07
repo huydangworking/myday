@@ -82,3 +82,20 @@ Nếu bạn đã cài bản 1.0, hãy tải bản ZIP mới và upload các file
 - Tăng cache Service Worker để điện thoại nhận bản giao diện mới.
 
 **Cập nhật:** upload đè `index.html`, `sw.js`, `README.md` lên repository GitHub hiện tại và commit. Không xóa dữ liệu trang web hoặc gỡ ứng dụng. Đóng hẳn ứng dụng rồi mở lại sau khi GitHub Pages cập nhật.
+
+
+## Bản sửa hiển thị 1.2.2 – Tự sắp xếp thứ tự công việc
+
+- Bỏ quy tắc tự động đẩy BHA đến một vị trí cố định. Danh sách công việc trong mỗi khung giờ hiển thị theo đúng thứ tự đã lưu.
+- Có thể giữ biểu tượng ⠿ rồi kéo công việc lên/xuống trên điện thoại hoặc máy tính.
+- Có nút ↑ và ↓ bên cạnh mỗi công việc làm cách di chuyển thay thế, thuận tiện khi kéo-thả khó thao tác.
+- Việc đổi thứ tự áp dụng trong cùng một khung giờ, không kéo công việc sang khung giờ khác.
+- Khi lưu, người dùng chọn chỉ áp dụng cho ngày đang xem hoặc lịch mặc định của thứ đó. Với ngày đã có lịch ngoại lệ, xác nhận lưu thay đổi cho ngày hiện tại.
+- Khi chỉnh sửa một quy tắc lặp theo thứ, ứng dụng cố gắng giữ vị trí trước đó của công việc trong khung giờ; ngày mới được chọn cũng kế thừa vị trí tương ứng.
+- Không thay đổi cấu trúc dữ liệu, IndexedDB, khóa lưu trữ hay định dạng JSON; thứ tự chỉ là thứ tự phần tử trong danh sách tasks.
+
+**Cập nhật:** giải nén ZIP và upload đè `index.html`, `sw.js`, `README.md` lên repository GitHub Pages hiện tại. Không xóa dữ liệu trang web hoặc dữ liệu Chrome. Sau khi deploy, mở lại ứng dụng để nhận cache mới. Nên xuất file JSON trước khi cập nhật như một biện pháp dự phòng thông thường.
+
+### Kiểm tra bản 1.2.2
+
+Đã kiểm tra cú pháp JavaScript, xác nhận không còn hàm tự động sắp xếp BHA, kiểm tra logic kéo trước/sau mục tiêu và nút chuyển lên/xuống, kiểm tra lưu thứ tự ở lịch mặc định/ngày ngoại lệ, kiểm tra bảo toàn vị trí công việc lặp khi đồng bộ quy tắc. Chưa kiểm thử thao tác cảm ứng trên điện thoại Android thực tế.
