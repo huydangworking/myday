@@ -302,6 +302,23 @@
     .item-name, .item-meta, .task-label, .week-day-preview { overflow-wrap:break-word; word-break:normal; }
     .round-action svg, .mini-icon svg, .task-edit-btn svg, .task-order-btn svg, .task-drag-handle svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
     .round-action, .mini-icon, .task-order-btn, .task-drag-handle, .task-edit-btn { display:inline-grid; place-items:center; line-height:1; }
+    /* v2.4: căn giữa tiêu đề ngày, 7 thứ trên một hàng, nhịp khoảng cách đồng đều */
+    .page-head.nav-head { flex-direction:column; align-items:center; text-align:center; row-gap:14px; margin:10px 0 18px; }
+    .nav-head > div:first-child { flex:0 0 auto; width:100%; }
+    .nav-head .nav-tools { margin:0; justify-content:center; gap:8px; }
+    .nav-head .nav-tools .small-btn { min-height:44px; }
+    .nav-head h1 { font-size:32px; }
+    .nav-head .eyebrow { letter-spacing:.14em; }
+    .head-meta { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+    .pill { display:inline-flex; align-items:center; gap:6px; border-radius:99px; padding:5px 12px; font-size:12px; font-weight:700; background:var(--accent-soft); color:var(--accent); }
+    .pill::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+    .pill.neutral { background:var(--surface-2); color:var(--muted); }
+    .pill.custom { background:var(--custom-soft); color:var(--custom); }
+    .weekday-picks { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+    .weekday-picks .small-btn { width:100%; min-width:0; padding:0; min-height:44px; }
+    .weekday-picks .weekday-pick { min-width:0; padding:11px 0; justify-content:center; text-align:center; }
+    .bulk-toolbar { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .bulk-toolbar .button { padding-left:6px; padding-right:6px; }
   </style>
 </head>
 <body>
@@ -944,7 +961,8 @@
 
     function dateHeading(date) {
       const d = parseDate(date);
-      return `<div><div class="eyebrow">${DAY_NAMES[d.getDay()]} · ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}</div><h1>${date===todayKey()?'Hôm nay':date===addDays(todayKey(),1)?'Ngày mai':formatDate(date,true)}</h1></div>`;
+      const full=`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,rel=date===todayKey()?'Hôm nay':date===addDays(todayKey(),1)?'Ngày mai':date===addDays(todayKey(),-1)?'Hôm qua':'';
+      return `<div><div class="eyebrow">${rel?DAY_NAMES[d.getDay()]+' · '+full:full}</div><h1>${rel||DAY_NAMES[d.getDay()]}</h1></div>`;
     }
     function renderHeaderTools() {
       return `<div class="date-tools"><button class="small-btn" data-action="prev-day" aria-label="Ngày trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="small-btn" data-action="today">Hôm nay</button><button class="small-btn" data-action="pick-date" aria-label="Chọn ngày"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button><button class="small-btn" data-action="next-day" aria-label="Ngày sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
@@ -1081,7 +1099,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.3<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.4<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -1585,10 +1603,14 @@
     function enhance(){
       state.notes=state.notes||{};
       if(currentPage!=='month')monthCursor=null;
+      const pv=$('#mainContent [data-action="prev-day"],#mainContent [data-action="prev-week"],#mainContent [data-xact="month-prev"]');
+      if(pv){pv.parentElement.classList.add('nav-tools');const ph=pv.closest('.page-head');if(ph)ph.classList.add('nav-head');}
       $$('.view-tabs').forEach(t=>{if(!t.querySelector('[data-page="month"]'))t.insertAdjacentHTML('beforeend','<button class="view-tab" data-action="switch-page" data-page="month">Tháng</button>');});
       $$('#mainContent [data-date]').forEach(e=>{if(state.exceptions[e.dataset.date])e.classList.add('custom');});
       const d=selectedDate;
       if(currentPage==='day'){
+        const hd=$('#mainContent .page-head > div:first-child'),df=daysBetween(todayKey(),d);
+        if(hd)hd.insertAdjacentHTML('beforeend',`<div class="head-meta">${df!==0?`<span class="pill neutral">${df>0?df+' ngày nữa':(-df)+' ngày trước'}</span>`:''}<span class="pill ${state.exceptions[d]?'custom':''}">${state.exceptions[d]?'Lịch riêng':'Lịch mặc định'}</span></div>`);
         const s=dayStats(d),p=pctOf(s),first=$('#mainContent .panel');
         if(first)first.insertAdjacentHTML('beforebegin',`<section class="panel"><div class="panel-head"><div><h2>Tiến độ trong ngày</h2><div class="panel-kicker">${s.td}/${s.tt} việc${s.ph?` · ${formatHours(s.dh)}/${formatHours(s.ph)} giờ`:''}</div></div><strong class="pct">${p}%</strong></div><div class="bar"><i style="width:${p}%"></i></div></section>`);
         const sched=[...$$('#mainContent .panel')].find(x=>x.textContent.includes('Lịch trình trong ngày'));
