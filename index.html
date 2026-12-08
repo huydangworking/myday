@@ -287,6 +287,21 @@
     .m-cell.today .m-d { color:var(--accent); text-decoration:underline; }
     .m-cell.selected { border:2px solid var(--accent); }
     .legend.custom { display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--custom-soft); border:1px solid #d9bf86; vertical-align:middle; }
+    /* v2.3: sửa tràn/vỡ chữ + icon SVG */
+    .page-head { flex-wrap:wrap; row-gap:10px; }
+    .page-head > div:first-child { flex:1 1 auto; min-width:0; }
+    .page-head h1 { overflow-wrap:break-word; word-break:normal; }
+    .date-tools { flex:0 0 auto; margin-left:auto; }
+    .small-btn, .link-btn, .status, .week-day-count { white-space:nowrap; }
+    .date-tools .small-btn { padding:0 12px; }
+    .panel-head > div, .panel-title, .settings-row > div { min-width:0; }
+    .link-btn, .settings-row .button, .settings-row .small-btn { flex-shrink:0; }
+    .important-item { display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center; }
+    .important-item > div:first-child { flex:1 1 150px; min-width:0; }
+    .item-right { flex:0 1 auto; flex-wrap:wrap; margin-left:auto; justify-content:flex-end; }
+    .item-name, .item-meta, .task-label, .week-day-preview { overflow-wrap:break-word; word-break:normal; }
+    .round-action svg, .mini-icon svg, .task-edit-btn svg, .task-order-btn svg, .task-drag-handle svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+    .round-action, .mini-icon, .task-order-btn, .task-drag-handle, .task-edit-btn { display:inline-grid; place-items:center; line-height:1; }
   </style>
 </head>
 <body>
@@ -952,7 +967,7 @@
       return `<div class="important-list">${active.map(item=>{
         const due=nextDue(item), status=itemStatus(item);
         const meta=item.kind==='note' ? (item.description||'Ghi chú') : `Tiếp theo: ${formatDate(due,true)}${item.lastDone?' · Trước: '+formatDate(item.lastDone):''}`;
-        return `<div class="important-item"><div><div class="item-name">${escapeHtml(item.title)}</div><div class="item-meta">${escapeHtml(meta)}</div></div><div class="item-right"><span class="status ${status.kind}">${escapeHtml(status.label)}</span><button class="round-action" data-action="edit-important" data-id="${item.id}" aria-label="Sửa">···</button></div></div>`;
+        return `<div class="important-item"><div><div class="item-name">${escapeHtml(item.title)}</div><div class="item-meta">${escapeHtml(meta)}</div></div><div class="item-right"><span class="status ${status.kind}">${escapeHtml(status.label)}</span><button class="round-action" data-action="edit-important" data-id="${item.id}" aria-label="Sửa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></button></div></div>`;
       }).join('')}</div>`;
     }
 
@@ -969,18 +984,18 @@
         const planned=plannedHours(tasks), available=Number(duration), hasPlan=tasks.some(t=>Number(t.duration)>0);
         const planning=hasPlan ? (planned>available+0.001 ? `<div class="block-planning over">Đã phân bổ <strong>${formatHours(planned)} giờ</strong> / ${formatHours(available)} giờ · Vượt ${formatHours(planned-available)} giờ</div>` : `<div class="block-planning free">Đã phân bổ <strong>${formatHours(planned)} giờ</strong> / ${formatHours(available)} giờ${available-planned>0.001?' · Còn trống '+formatHours(available-planned)+' giờ':''}</div>`) : '';
         return `<section class="block-card" data-block="${b.id}">
-          <div class="block-head"><div><div><span class="block-time">${escapeHtml(b.start)} – ${escapeHtml(b.end)}</span><span class="block-duration">${duration} giờ${b.end<=b.start?' · sang ngày mai':''}</span></div>${b.title?`<div class="block-label">${escapeHtml(b.title)}</div>`:''}</div><div class="block-actions"><button class="mini-icon" data-action="edit-block" data-block-id="${b.id}" aria-label="Sửa khung giờ">✎</button><button class="mini-icon" data-action="delete-block" data-block-id="${b.id}" aria-label="Xóa khung giờ">×</button></div></div>
+          <div class="block-head"><div><div><span class="block-time">${escapeHtml(b.start)} – ${escapeHtml(b.end)}</span><span class="block-duration">${duration} giờ${b.end<=b.start?' · sang ngày mai':''}</span></div>${b.title?`<div class="block-label">${escapeHtml(b.title)}</div>`:''}</div><div class="block-actions"><button class="mini-icon" data-action="edit-block" data-block-id="${b.id}" aria-label="Sửa khung giờ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button><button class="mini-icon" data-action="delete-block" data-block-id="${b.id}" aria-label="Xóa khung giờ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
           ${tasks.length?`<ul class="task-list">${tasks.map(t=>{
             const done=isTaskDone(date,t.id);
             const taskIndex=tasks.findIndex(item=>item.id===t.id);
             return `<li class="task-row" data-task-row data-block-id="${b.id}" data-task-id="${t.id}">
               <input class="task-check" type="checkbox" ${done?'checked':''} data-action="toggle-task" data-task-id="${t.id}" aria-label="Đánh dấu hoàn thành">
-              <button type="button" class="task-drag-handle" data-task-drag aria-label="Giữ và kéo để đổi thứ tự" title="Giữ và kéo để đổi thứ tự">⠿</button>
+              <button type="button" class="task-drag-handle" data-task-drag aria-label="Giữ và kéo để đổi thứ tự" title="Giữ và kéo để đổi thứ tự"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></button>
               <span class="task-label ${done?'completed':''}">${escapeHtml(t.title)}</span>
               <span class="task-actions"><span class="task-duration">${t.duration?escapeHtml(t.duration)+' giờ':''}</span>
-                <button type="button" class="task-order-btn" data-action="move-task" data-direction="up" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển lên trước" title="Chuyển lên trước" ${taskIndex===0?'disabled':''}>↑</button>
-                <button type="button" class="task-order-btn" data-action="move-task" data-direction="down" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển xuống sau" title="Chuyển xuống sau" ${taskIndex===tasks.length-1?'disabled':''}>↓</button>
-                <button class="mini-icon task-edit-btn" data-action="edit-task" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Sửa công việc">✎</button>
+                <button type="button" class="task-order-btn" data-action="move-task" data-direction="up" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển lên trước" title="Chuyển lên trước" ${taskIndex===0?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+                <button type="button" class="task-order-btn" data-action="move-task" data-direction="down" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển xuống sau" title="Chuyển xuống sau" ${taskIndex===tasks.length-1?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+                <button class="mini-icon task-edit-btn" data-action="edit-task" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Sửa công việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
               </span>
             </li>`;
           }).join('')}</ul>`:`<div class="task-empty">Chưa có công việc trong khung giờ này.</div>`}
@@ -1028,18 +1043,18 @@
         const due=nextDue(item), status=itemStatus(item);
         const recurrence=item.kind==='interval'?`Mỗi ${item.intervalDays} ngày`:item.kind==='monthly'?`Ngày ${item.monthDay} hằng tháng`:item.kind==='weekly'?`Hằng tuần: ${(item.weekdays||[]).map(x=>SHORT_DAYS[x]).join(', ')}`:item.kind==='once'?'Một lần':'Ghi chú';
         const details=item.kind==='note'?(item.description||''):`${recurrence}${due?' · Tiếp theo: '+formatDate(due,true):''}${item.lastDone?' · Lần trước: '+formatDate(item.lastDone,true):''}`;
-        return `<article class="important-item"><div><div class="item-name">${escapeHtml(item.title)}</div><div class="item-meta">${escapeHtml(details)}</div>${item.history?.length?`<details style="margin-top:6px"><summary class="item-meta" style="cursor:pointer">Lịch sử (${item.history.length})</summary><div class="item-meta">${item.history.map(x=>formatDate(x,true)).join(' · ')}</div></details>`:''}</div><div class="item-right" style="flex-wrap:wrap;justify-content:flex-end"><span class="status ${status.kind}">${escapeHtml(status.label)}</span>${item.kind!=='note'&&!item.completed?`<button class="round-action" data-action="important-done" data-id="${item.id}" title="${isImportantDoneToday(item)?'Đã ghi nhận hôm nay':'Ghi nhận đã làm'}" ${isImportantDoneToday(item)?'disabled aria-disabled="true"':''}>${isImportantDoneToday(item)?'✓':'✓'}</button>`:''}<button class="round-action" data-action="edit-important" data-id="${item.id}" title="Sửa">✎</button><button class="round-action" data-action="archive-important" data-id="${item.id}" title="Lưu trữ">⌑</button><button class="round-action" data-action="delete-important" data-id="${item.id}" title="Xóa">×</button></div></article>`;
+        return `<article class="important-item"><div><div class="item-name">${escapeHtml(item.title)}</div><div class="item-meta">${escapeHtml(details)}</div>${item.history?.length?`<details style="margin-top:6px"><summary class="item-meta" style="cursor:pointer">Lịch sử (${item.history.length})</summary><div class="item-meta">${item.history.map(x=>formatDate(x,true)).join(' · ')}</div></details>`:''}</div><div class="item-right" style="flex-wrap:wrap;justify-content:flex-end"><span class="status ${status.kind}">${escapeHtml(status.label)}</span>${item.kind!=='note'&&!item.completed?`<button class="round-action" data-action="important-done" data-id="${item.id}" title="${isImportantDoneToday(item)?'Đã ghi nhận hôm nay':'Ghi nhận đã làm'}" ${isImportantDoneToday(item)?'disabled aria-disabled="true"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`:''}<button class="round-action" data-action="edit-important" data-id="${item.id}" title="Sửa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button><button class="round-action" data-action="archive-important" data-id="${item.id}" title="Lưu trữ"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.5" rx="1.5"/><path d="M5 8.5V19h14V8.5M10 13h4"/></svg></button><button class="round-action" data-action="delete-important" data-id="${item.id}" title="Xóa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></article>`;
       };
       return `<div class="page-head"><div><div class="eyebrow">DANH SÁCH CÁ NHÂN</div><h1>Việc quan trọng</h1></div><button class="button primary" data-action="add-important">+ Thêm việc</button></div>
         <p class="section-note">Ngày đến hạn được tự tính dựa trên chu kỳ và ngày bạn ghi nhận hoàn thành.</p>
         <section class="panel"><div class="panel-head"><div><h2>Đang theo dõi</h2><div class="panel-kicker">${active.length} công việc</div></div></div>${active.length?`<div class="important-list">${active.map(row).join('')}</div>`:`<div class="empty">Chưa có công việc nào.</div>`}</section>
-        <section class="panel"><div class="panel-head"><div><h2>Đã lưu trữ</h2><div class="panel-kicker">Các công việc đã ẩn khỏi danh sách chính</div></div></div>${archived.length?`<div class="important-list">${archived.map(x=>`<div class="important-item"><div><div class="item-name">${escapeHtml(x.title)}</div><div class="item-meta">Đã lưu trữ</div></div><div class="item-right"><button class="round-action" data-action="unarchive-important" data-id="${x.id}" title="Khôi phục">↶</button><button class="round-action" data-action="delete-important" data-id="${x.id}" title="Xóa">×</button></div></div>`).join('')}</div>`:`<div class="empty">Chưa có công việc lưu trữ.</div>`}</section>`;
+        <section class="panel"><div class="panel-head"><div><h2>Đã lưu trữ</h2><div class="panel-kicker">Các công việc đã ẩn khỏi danh sách chính</div></div></div>${archived.length?`<div class="important-list">${archived.map(x=>`<div class="important-item"><div><div class="item-name">${escapeHtml(x.title)}</div><div class="item-meta">Đã lưu trữ</div></div><div class="item-right"><button class="round-action" data-action="unarchive-important" data-id="${x.id}" title="Khôi phục"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 7"/></svg></button><button class="round-action" data-action="delete-important" data-id="${x.id}" title="Xóa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`).join('')}</div>`:`<div class="empty">Chưa có công việc lưu trữ.</div>`}</section>`;
     }
     function renderSettings() {
       const days=[1,2,3,4,5,6,0];
       const templates=state.templates[selectedTemplateDay]||[];
       const rules=(state.weeklyRules||[]).slice().sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title));
-      const ruleRows=rules.length?rules.map(rule=>`<div class="settings-row"><div style="min-width:0"><strong>${escapeHtml(rule.title)}</strong><p>${(rule.weekdays||[]).map(d=>SHORT_DAYS[d]).join(' · ')} · ${escapeHtml(rule.start)}–${escapeHtml(rule.end)}${rule.duration?' · '+escapeHtml(rule.duration)+' giờ':''}</p></div><div class="item-right"><button class="small-btn" data-action="edit-weekly-rule" data-rule-id="${rule.id}">Sửa</button><button class="round-action" data-action="delete-weekly-rule" data-rule-id="${rule.id}" aria-label="Xóa quy tắc">×</button></div></div>`).join(''):`<div class="empty">Chưa có công việc lặp theo thứ.</div>`;
+      const ruleRows=rules.length?rules.map(rule=>`<div class="settings-row"><div style="min-width:0"><strong>${escapeHtml(rule.title)}</strong><p>${(rule.weekdays||[]).map(d=>SHORT_DAYS[d]).join(' · ')} · ${escapeHtml(rule.start)}–${escapeHtml(rule.end)}${rule.duration?' · '+escapeHtml(rule.duration)+' giờ':''}</p></div><div class="item-right"><button class="small-btn" data-action="edit-weekly-rule" data-rule-id="${rule.id}">Sửa</button><button class="round-action" data-action="delete-weekly-rule" data-rule-id="${rule.id}" aria-label="Xóa quy tắc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`).join(''):`<div class="empty">Chưa có công việc lặp theo thứ.</div>`;
       return `<div class="page-head"><div><div class="eyebrow">TÙY CHỈNH ỨNG DỤNG</div><h1>Cài đặt</h1></div></div>
         <section class="panel"><div class="panel-head"><div><h2>Lịch mặc định</h2><div class="panel-kicker">Quản lý lịch của nhiều ngày tại một nơi</div></div></div>
           <div class="weekday-picks" style="margin-bottom:10px">${days.map(d=>`<button class="small-btn ${selectedTemplateDay===d?'button soft':''}" data-action="select-template-day" data-day="${d}">${SHORT_DAYS[d]}</button>`).join('')}</div>
@@ -1066,7 +1081,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.2<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.3<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
