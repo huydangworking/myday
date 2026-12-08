@@ -162,7 +162,7 @@
     .choice strong { display:block; font-size:12px; }
     .choice span { display:block; color:var(--muted); font-size:10px; margin-top:2px; }
     .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:20; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.94); backdrop-filter:blur(14px); border-top:1px solid var(--line); }
-    .bottom-nav-inner { width:min(100%,520px); margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+    .bottom-nav-inner { width:min(100%,520px); margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
     .nav-btn { border:0; background:transparent; color:var(--muted); padding:6px 3px; display:grid; gap:3px; justify-items:center; font-size:10px; font-weight:700; border-radius:11px; }
     .nav-btn .nav-icon { font-size:18px; line-height:1.2; }
     .nav-btn.active { color:var(--accent); background:var(--accent-soft); }
@@ -319,6 +319,8 @@
     .weekday-picks .weekday-pick { min-width:0; padding:11px 0; justify-content:center; text-align:center; }
     .bulk-toolbar { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .bulk-toolbar .button { padding-left:6px; padding-right:6px; }
+    .week-stat { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+    .week-stat .panel-head { margin-bottom:8px; } .pct.sm { font-size:17px; }
   </style>
 </head>
 <body>
@@ -329,7 +331,6 @@
   <nav class="bottom-nav" aria-label="Điều hướng chính">
     <div class="bottom-nav-inner">
       <button class="nav-btn active" data-page="day"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Ngày</span></button>
-      <button class="nav-btn" data-page="week"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg></span><span>Tuần</span></button>
       <button class="nav-btn" data-page="important"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>Quan trọng</span></button>
       <button class="nav-btn" data-page="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span>Cài đặt</span></button>
     </div>
@@ -1026,7 +1027,7 @@
       const d=parseDate(selectedDate);
       const override=!!state.exceptions[selectedDate];
       return `<div class="page-head">${dateHeading(selectedDate)}${renderHeaderTools()}</div>
-        <div class="view-tabs"><button class="view-tab active" data-action="switch-page" data-page="day">Ngày</button><button class="view-tab" data-action="switch-page" data-page="week">Tuần</button></div>
+        <div class="view-tabs"><button class="view-tab active" data-action="switch-page" data-page="day">Ngày</button></div>
         ${renderWeekStrip()}
         <section class="panel"><div class="panel-head"><div class="panel-title"><div><h2>Việc quan trọng</h2><div class="panel-kicker">Những việc cần nhớ và ngày thực hiện tiếp theo</div></div></div><button class="link-btn" data-action="switch-page" data-page="important">Xem tất cả →</button></div>${renderImportantPreview()}</section>
         <section class="panel"><div class="panel-head"><div><h2>Lịch trình trong ngày</h2><div class="panel-kicker">${override?'Đang dùng lịch riêng cho ngày này':'Đang dùng lịch mặc định theo thứ'}</div></div><button class="link-btn" data-action="add-block">+ Khung giờ</button></div>${renderSchedule(selectedDate)}
@@ -1099,12 +1100,13 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.4<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.5<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
     function render() {
       const main=$('#mainContent');
+      if(currentPage==='week')currentPage='day';
       if(currentPage==='day') main.innerHTML=renderDay();
       else if(currentPage==='week') main.innerHTML=renderWeek();
       else if(currentPage==='month') main.innerHTML=renderMonth();
@@ -1597,7 +1599,7 @@
         cells+=`<button class="m-cell ${k===todayKey()?'today':''} ${k===selectedDate?'selected':''}" data-action="select-date-page" data-date="${k}"><span class="m-d">${i}</span><span class="m-s">${s.tt?s.td+'/'+s.tt:''}</span></button>`;
       }
       return `<div class="page-head"><div><div class="eyebrow">LỊCH THEO THÁNG</div><h1>Tháng ${m}/${y}</h1></div><div class="date-tools"><button class="small-btn" data-xact="month-prev" aria-label="Tháng trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="small-btn" data-xact="month-next" aria-label="Tháng sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-      <div class="view-tabs"><button class="view-tab" data-action="switch-page" data-page="day">Ngày</button><button class="view-tab" data-action="switch-page" data-page="week">Tuần</button><button class="view-tab active" data-action="switch-page" data-page="month">Tháng</button></div>
+      <div class="view-tabs"><button class="view-tab" data-action="switch-page" data-page="day">Ngày</button><button class="view-tab active" data-action="switch-page" data-page="month">Tháng</button></div>
       <section class="panel"><div class="month-head">${head}</div><div class="month-grid">${cells}</div><div class="section-note" style="margin:12px 0 0"><span class="legend custom"></span> Ngày có lịch riêng · Số nhỏ là việc đã xong/tổng việc${tp?` · Đã làm ${formatHours(td)}/${formatHours(tp)} giờ`:''}</div></section>`;
     }
     function enhance(){
@@ -1612,7 +1614,10 @@
         const hd=$('#mainContent .page-head > div:first-child'),df=daysBetween(todayKey(),d);
         if(hd)hd.insertAdjacentHTML('beforeend',`<div class="head-meta">${df!==0?`<span class="pill neutral">${df>0?df+' ngày nữa':(-df)+' ngày trước'}</span>`:''}<span class="pill ${state.exceptions[d]?'custom':''}">${state.exceptions[d]?'Lịch riêng':'Lịch mặc định'}</span></div>`);
         const s=dayStats(d),p=pctOf(s),first=$('#mainContent .panel');
-        if(first)first.insertAdjacentHTML('beforebegin',`<section class="panel"><div class="panel-head"><div><h2>Tiến độ trong ngày</h2><div class="panel-kicker">${s.td}/${s.tt} việc${s.ph?` · ${formatHours(s.dh)}/${formatHours(s.ph)} giờ`:''}</div></div><strong class="pct">${p}%</strong></div><div class="bar"><i style="width:${p}%"></i></div></section>`);
+        let wp=0,wd=0,best=null;const ws=getWeekStart(d);
+        for(let i=0;i<7;i++){const k=addDays(ws,i),q=dayStats(k);wp+=q.ph;wd+=q.dh;if(q.dh>0&&(!best||q.dh>best.dh))best={dh:q.dh,k};}
+        const wpc=wp?Math.round(wd/wp*100):0;
+        if(first)first.insertAdjacentHTML('beforebegin',`<section class="panel"><div class="panel-head"><div><h2>Tiến độ</h2><div class="panel-kicker">Hôm nay: ${s.td}/${s.tt} việc${s.ph?` · ${formatHours(s.dh)}/${formatHours(s.ph)} giờ`:''}</div></div><strong class="pct">${p}%</strong></div><div class="bar"><i style="width:${p}%"></i></div><div class="week-stat"><div class="panel-head"><div><div class="panel-kicker"><strong>Tuần này</strong> · ${formatHours(wd)}/${formatHours(wp)} giờ</div></div><strong class="pct sm">${wpc}%</strong></div><div class="bar"><i style="width:${wpc}%"></i></div><div class="section-note" style="margin:8px 0 0">${best?`Làm nhiều nhất: <strong>${DAY_NAMES[parseDate(best.k).getDay()]} ${formatDate(best.k)}</strong> (${formatHours(best.dh)} giờ)`:'Tuần này chưa có giờ nào hoàn thành.'}</div></div></section>`);
         const sched=[...$$('#mainContent .panel')].find(x=>x.textContent.includes('Lịch trình trong ngày'));
         if(sched){
           const custom=!!state.exceptions[d];
@@ -1635,11 +1640,6 @@
             if(hd)hd.insertAdjacentHTML('afterend',`<div class="next-hint">${nx?'Việc kế tiếp: <strong>'+escapeHtml(nx.title)+'</strong>':'Đã xong các việc trong khung này'}</div>`);
           }
         });
-      } else if(currentPage==='week'){
-        const ws=getWeekStart(d);let tp=0,td=0,best=null;
-        for(let i=0;i<7;i++){const k=addDays(ws,i),s=dayStats(k);tp+=s.ph;td+=s.dh;if(s.dh>0&&(!best||s.dh>best.dh))best={dh:s.dh,k};}
-        const p=tp?Math.round(td/tp*100):0,h=$('#mainContent .page-head');
-        if(h)h.insertAdjacentHTML('afterend',`<section class="panel"><div class="panel-head"><div><h2>Thống kê tuần</h2><div class="panel-kicker">Đã hoàn thành ${formatHours(td)}/${formatHours(tp)} giờ kế hoạch</div></div><strong class="pct">${p}%</strong></div><div class="bar"><i style="width:${p}%"></i></div><div class="section-note" style="margin:10px 0 0">${best?`Ngày làm nhiều nhất: <strong>${DAY_NAMES[parseDate(best.k).getDay()]} ${formatDate(best.k)}</strong> (${formatHours(best.dh)} giờ)`:'Chưa có giờ nào được hoàn thành trong tuần này.'}</div></section>`);
       }
     }
     document.addEventListener('click',e=>{
