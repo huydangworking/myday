@@ -263,6 +263,30 @@
     .nav-btn.active .nav-icon { background:var(--accent-soft); border-radius:99px; padding:5px 18px; margin:-5px 0; }
     .nav-btn.active .nav-icon svg { stroke-width:2.2; }
     .toast { font-size:14px; bottom:calc(86px + env(safe-area-inset-bottom)); }
+    :root { --custom:#9a6b1f; --custom-soft:#f8f0df; }
+    .date-tools .small-btn { display:grid; place-items:center; min-width:44px; }
+    .date-tools .small-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .day-chip.custom:not(.selected), .week-day-card.custom:not(.active) { background:var(--custom-soft); border-color:#e6d3ab; }
+    .day-chip.custom.selected { background:var(--custom); border-color:var(--custom); }
+    .week-day-card.custom.active { background:var(--custom-soft); border-color:var(--custom); }
+    .panel.custom-day { background:#fffaf0; border-color:#e6d3ab; }
+    .panel.custom-day .block-card { border-left-color:var(--custom); }
+    .bar { height:10px; background:var(--surface-3); border-radius:99px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .3s; }
+    .pct { font-size:22px; color:var(--accent); letter-spacing:-.5px; }
+    .block-card.now { box-shadow:0 0 0 2px var(--accent); }
+    .now-badge { margin-left:8px; background:var(--accent); color:#fff; font-size:11px; font-weight:750; padding:3px 8px; border-radius:99px; vertical-align:middle; }
+    .next-hint { margin:0 12px 6px; padding:9px 11px; background:var(--accent-soft); border-radius:11px; font-size:13px; }
+    .block-note { padding:0 12px 10px; } .block-note .add-inline { padding-left:0; }
+    .note-text { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; background:var(--surface-2); border-radius:11px; padding:9px 11px; margin-top:4px; }
+    .month-head, .month-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+    .month-head { text-align:center; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+    .m-cell { border:1px solid var(--line); background:var(--surface); border-radius:12px; min-height:56px; padding:6px 2px; display:grid; align-content:center; justify-items:center; gap:2px; color:var(--text); }
+    .m-d { font-size:16px; font-weight:750; } .m-s { font-size:10px; color:var(--muted); min-height:12px; }
+    .m-cell.custom { background:var(--custom-soft); border-color:#e6d3ab; }
+    .m-cell.today .m-d { color:var(--accent); text-decoration:underline; }
+    .m-cell.selected { border:2px solid var(--accent); }
+    .legend.custom { display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--custom-soft); border:1px solid #d9bf86; vertical-align:middle; }
   </style>
 </head>
 <body>
@@ -908,7 +932,7 @@
       return `<div><div class="eyebrow">${DAY_NAMES[d.getDay()]} · ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}</div><h1>${date===todayKey()?'Hôm nay':date===addDays(todayKey(),1)?'Ngày mai':formatDate(date,true)}</h1></div>`;
     }
     function renderHeaderTools() {
-      return `<div class="date-tools"><button class="small-btn" data-action="prev-day" aria-label="Ngày trước">‹</button><button class="small-btn" data-action="today">Hôm nay</button><button class="small-btn" data-action="pick-date" aria-label="Chọn ngày">▣</button><button class="small-btn" data-action="next-day" aria-label="Ngày sau">›</button></div>`;
+      return `<div class="date-tools"><button class="small-btn" data-action="prev-day" aria-label="Ngày trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="small-btn" data-action="today">Hôm nay</button><button class="small-btn" data-action="pick-date" aria-label="Chọn ngày"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button><button class="small-btn" data-action="next-day" aria-label="Ngày sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
     }
     function renderWeekStrip() {
       const start=parseDate(getWeekStart(selectedDate));
@@ -1042,7 +1066,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.1<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.2<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -1050,9 +1074,11 @@
       const main=$('#mainContent');
       if(currentPage==='day') main.innerHTML=renderDay();
       else if(currentPage==='week') main.innerHTML=renderWeek();
+      else if(currentPage==='month') main.innerHTML=renderMonth();
       else if(currentPage==='important') main.innerHTML=renderImportantPage();
       else main.innerHTML=renderSettings();
       $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
+      enhance();
       if($('#saveStatus')) showSaveStatus('Đã lưu');
     }
 
@@ -1423,7 +1449,7 @@
         case 'prev-day':selectedDate=addDays(selectedDate,-1);render();break;
         case 'next-day':selectedDate=addDays(selectedDate,1);render();break;
         case 'today':selectedDate=todayKey();render();break;
-        case 'pick-date':{const picker=$('#datePicker');picker.value=selectedDate;if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();break;}
+        case 'pick-date':{const picker=$('#datePicker');picker.value=selectedDate;try{picker.showPicker();}catch(err){picker.click();}break;}
         case 'select-date':selectedDate=el.dataset.date;render();break;
         case 'select-date-page':selectedDate=el.dataset.date;currentPage='day';render();break;
         case 'prev-week':selectedDate=addDays(selectedDate,-7);render();break;
@@ -1513,6 +1539,78 @@
     $('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
+    // ===== v2.2: ngày riêng, Bây giờ, tiến độ, thống kê tuần, ghi chú, xem tháng =====
+    let monthCursor=null;
+    const hrs=t=>Number(t.duration)||0;
+    const visTask=(t,date)=>!(Array.isArray(t.activeDays)&&t.activeDays.length&&!t.activeDays.includes(parseDate(date).getDay()));
+    function dayStats(date){let tt=0,td=0,ph=0,dh=0;getBlocks(date).forEach(b=>(b.tasks||[]).filter(t=>visTask(t,date)).forEach(t=>{tt++;ph+=hrs(t);if(isTaskDone(date,t.id)){td++;dh+=hrs(t);}}));return{tt,td,ph,dh};}
+    const pctOf=s=>s.ph?Math.round(s.dh/s.ph*100):(s.tt?Math.round(s.td/s.tt*100):0);
+    function editNote(key){
+      const cur=(state.notes||{})[key]||'';
+      openModal('Ghi chú',`<div class="field"><textarea id="noteText" maxlength="500" placeholder="Nhập ghi chú ngắn...">${escapeHtml(cur)}</textarea></div>`,`<button class="button ghost" id="noteCancel">Hủy</button><button class="button primary" id="noteSave">Lưu</button>`);
+      $('#noteCancel').onclick=closeModal;
+      $('#noteSave').onclick=()=>{const v=$('#noteText').value.trim();state.notes=state.notes||{};if(v)state.notes[key]=v;else delete state.notes[key];checkpoint('Đã lưu ghi chú');closeModal();render();};
+    }
+    function renderMonth(){
+      if(!monthCursor)monthCursor=selectedDate.slice(0,7);
+      const [y,m]=monthCursor.split('-').map(Number),first=new Date(y,m-1,1,12),firstKey=dateKey(first),days=new Date(y,m,0).getDate();
+      const ws=getWeekStart(firstKey),off=daysBetween(ws,firstKey);
+      let head='',cells='';
+      for(let i=0;i<7;i++)head+=`<span>${SHORT_DAYS[parseDate(addDays(ws,i)).getDay()]}</span>`;
+      for(let i=0;i<off;i++)cells+='<i></i>';
+      let tp=0,td=0;
+      for(let i=1;i<=days;i++){
+        const k=`${y}-${pad(m)}-${pad(i)}`,s=dayStats(k);tp+=s.ph;td+=s.dh;
+        cells+=`<button class="m-cell ${k===todayKey()?'today':''} ${k===selectedDate?'selected':''}" data-action="select-date-page" data-date="${k}"><span class="m-d">${i}</span><span class="m-s">${s.tt?s.td+'/'+s.tt:''}</span></button>`;
+      }
+      return `<div class="page-head"><div><div class="eyebrow">LỊCH THEO THÁNG</div><h1>Tháng ${m}/${y}</h1></div><div class="date-tools"><button class="small-btn" data-xact="month-prev" aria-label="Tháng trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="small-btn" data-xact="month-next" aria-label="Tháng sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+      <div class="view-tabs"><button class="view-tab" data-action="switch-page" data-page="day">Ngày</button><button class="view-tab" data-action="switch-page" data-page="week">Tuần</button><button class="view-tab active" data-action="switch-page" data-page="month">Tháng</button></div>
+      <section class="panel"><div class="month-head">${head}</div><div class="month-grid">${cells}</div><div class="section-note" style="margin:12px 0 0"><span class="legend custom"></span> Ngày có lịch riêng · Số nhỏ là việc đã xong/tổng việc${tp?` · Đã làm ${formatHours(td)}/${formatHours(tp)} giờ`:''}</div></section>`;
+    }
+    function enhance(){
+      state.notes=state.notes||{};
+      if(currentPage!=='month')monthCursor=null;
+      $$('.view-tabs').forEach(t=>{if(!t.querySelector('[data-page="month"]'))t.insertAdjacentHTML('beforeend','<button class="view-tab" data-action="switch-page" data-page="month">Tháng</button>');});
+      $$('#mainContent [data-date]').forEach(e=>{if(state.exceptions[e.dataset.date])e.classList.add('custom');});
+      const d=selectedDate;
+      if(currentPage==='day'){
+        const s=dayStats(d),p=pctOf(s),first=$('#mainContent .panel');
+        if(first)first.insertAdjacentHTML('beforebegin',`<section class="panel"><div class="panel-head"><div><h2>Tiến độ trong ngày</h2><div class="panel-kicker">${s.td}/${s.tt} việc${s.ph?` · ${formatHours(s.dh)}/${formatHours(s.ph)} giờ`:''}</div></div><strong class="pct">${p}%</strong></div><div class="bar"><i style="width:${p}%"></i></div></section>`);
+        const sched=[...$$('#mainContent .panel')].find(x=>x.textContent.includes('Lịch trình trong ngày'));
+        if(sched){
+          const custom=!!state.exceptions[d];
+          if(custom)sched.classList.add('custom-day');
+          else sched.insertAdjacentHTML('beforeend','<div style="margin-top:10px"><button class="button soft" data-xact="make-custom">Tạo lịch riêng cho ngày này</button></div>');
+          sched.insertAdjacentHTML('afterend',`<section class="panel"><div class="panel-head"><h2>Ghi chú ngày</h2><button class="link-btn" data-xact="note" data-key="${d}">${state.notes[d]?'Sửa':'+ Thêm'}</button></div>${state.notes[d]?`<div class="note-text">${escapeHtml(state.notes[d])}</div>`:'<div class="section-note" style="margin:0">Chưa có ghi chú.</div>'}</section>`);
+        }
+        const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+        getBlocks(d).forEach(b=>{
+          const card=$(`.block-card[data-block="${b.id}"]`);if(!card)return;
+          const key=`${d}::${b.id}`,n=state.notes[key];
+          card.insertAdjacentHTML('beforeend',`<div class="block-note"><button class="add-inline" data-xact="note" data-key="${key}">${n?'✎ Sửa ghi chú':'+ Ghi chú'}</button>${n?`<div class="note-text">${escapeHtml(n)}</div>`:''}</div>`);
+          if(d!==todayKey())return;
+          const a=minutesOf(b.start),z=minutesOf(b.end);
+          if(z>a?(nm>=a&&nm<z):(nm>=a||nm<z)){
+            card.classList.add('now');
+            const bt=card.querySelector('.block-time');if(bt)bt.insertAdjacentHTML('beforeend','<span class="now-badge">Bây giờ</span>');
+            const nx=(b.tasks||[]).filter(t=>visTask(t,d)).find(t=>!isTaskDone(d,t.id));
+            const hd=card.querySelector('.block-head');
+            if(hd)hd.insertAdjacentHTML('afterend',`<div class="next-hint">${nx?'Việc kế tiếp: <strong>'+escapeHtml(nx.title)+'</strong>':'Đã xong các việc trong khung này'}</div>`);
+          }
+        });
+      } else if(currentPage==='week'){
+        const ws=getWeekStart(d);let tp=0,td=0,best=null;
+        for(let i=0;i<7;i++){const k=addDays(ws,i),s=dayStats(k);tp+=s.ph;td+=s.dh;if(s.dh>0&&(!best||s.dh>best.dh))best={dh:s.dh,k};}
+        const p=tp?Math.round(td/tp*100):0,h=$('#mainContent .page-head');
+        if(h)h.insertAdjacentHTML('afterend',`<section class="panel"><div class="panel-head"><div><h2>Thống kê tuần</h2><div class="panel-kicker">Đã hoàn thành ${formatHours(td)}/${formatHours(tp)} giờ kế hoạch</div></div><strong class="pct">${p}%</strong></div><div class="bar"><i style="width:${p}%"></i></div><div class="section-note" style="margin:10px 0 0">${best?`Ngày làm nhiều nhất: <strong>${DAY_NAMES[parseDate(best.k).getDay()]} ${formatDate(best.k)}</strong> (${formatHours(best.dh)} giờ)`:'Chưa có giờ nào được hoàn thành trong tuần này.'}</div></section>`);
+      }
+    }
+    document.addEventListener('click',e=>{
+      const el=e.target.closest('[data-xact]');if(!el)return;const a=el.dataset.xact;
+      if(a==='month-prev'||a==='month-next'){const [y,m]=monthCursor.split('-').map(Number),n=new Date(y,m-1+(a==='month-next'?1:-1),1,12);monthCursor=`${n.getFullYear()}-${pad(n.getMonth()+1)}`;render();}
+      else if(a==='make-custom'){if(!state.exceptions[selectedDate]){setDayBlocks(selectedDate,getBlocks(selectedDate));checkpoint('Đã tạo lịch riêng cho ngày này');render();}}
+      else if(a==='note')editNote(el.dataset.key);
+    });
     async function boot() {
       state=await loadState();
       if (pendingBlankSetupBackup) {
