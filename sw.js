@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thoi-gian-bieu-v8';
+const CACHE_NAME = 'thoi-gian-bieu-v9';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

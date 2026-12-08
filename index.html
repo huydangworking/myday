@@ -202,6 +202,68 @@
       .week-strip { gap:4px; }
     }
   </style>
+  <style id="ui-refresh">
+    :root { --bg:#f6f7f5; --muted:#5d685f; --line:#e2e7e2; --line-strong:#cfd8cf; --shadow:none; --radius:16px; --accent:#2f5d47; --accent-soft:#e4efe8; }
+    body { font-size:15px; line-height:1.5; }
+    .app-shell { padding-top:6px; }
+    h1 { font-size:30px; letter-spacing:-1px; }
+    h2 { font-size:18px; }
+    .eyebrow { font-size:12px; }
+    .panel { padding:16px 14px; border-color:var(--line); }
+    .panel-kicker, .item-meta, .block-label, .section-note, .field-hint, .settings-row p, .reorder-hint { font-size:12px; }
+    .link-btn, .add-inline { font-size:13px; padding:8px 4px; }
+    .small-btn, .button { min-height:42px; font-size:14px; border-radius:12px; }
+    .view-tab { padding:11px 8px; font-size:14px; }
+    .week-strip { gap:5px; }
+    .day-chip { padding:10px 2px 8px; border-radius:14px; }
+    .day-chip .dow { font-size:11px; }
+    .day-chip .dom { font-size:17px; }
+    .day-chip.today:not(.selected) .dom { color:var(--accent); }
+    .day-chip.selected { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .day-chip.selected .dow { color:rgba(255,255,255,.8); }
+    .day-chip.selected .dot { background:#fff; }
+    .schedule-list { gap:12px; }
+    .block-card { border-radius:16px; border-left:4px solid var(--accent); }
+    .block-head { padding:12px 12px 10px; background:var(--surface); border-bottom:0; }
+    .block-time { font-size:16px; letter-spacing:-.2px; }
+    .block-duration { font-size:12px; }
+    .block-planning { font-size:12px; padding:0 12px 8px; }
+    .mini-icon { min-width:36px; min-height:36px; font-size:16px; }
+    .task-list { padding:2px 12px 6px; }
+    .task-row { grid-template-columns:26px 24px minmax(0,1fr) auto; gap:6px; padding:10px 0; align-items:center; }
+    .task-check { width:22px; height:22px; border-radius:7px; margin:0; }
+    .task-check:checked::after { font-size:16px; inset:-1px 0 0; }
+    .task-drag-handle { min-width:24px; min-height:36px; font-size:19px; }
+    .task-label { font-size:15px; font-weight:550; padding:0; }
+    .task-duration { font-size:12px; }
+    .task-order-btn { width:32px; height:34px; font-size:15px; }
+    .task-edit-btn { min-width:34px; min-height:34px; }
+    .week-grid { gap:10px; }
+    .week-day-card { padding:14px 12px; min-height:128px; border-radius:16px; }
+    .week-day-name { font-size:14px; }
+    .week-day-date { font-size:12px; }
+    .week-day-preview { font-size:12.5px; }
+    .week-day-count { font-size:12px; }
+    .important-item { padding:13px 12px; }
+    .item-name { font-size:15px; }
+    .status { font-size:11px; padding:5px 9px; }
+    .round-action { width:38px; height:38px; font-size:16px; }
+    .field label { font-size:13px; }
+    .field input, .field select, .field textarea { min-height:46px; font-size:16px; }
+    .weekday-pick { padding:10px 12px; font-size:13px; }
+    .choice strong { font-size:14px; } .choice span { font-size:12px; }
+    .modal { border-radius:22px; padding:20px 18px; }
+    .modal-title { font-size:19px; }
+    .settings-row { padding:14px 0; } .settings-row strong { font-size:14px; }
+    .bottom-nav { padding:6px 10px calc(6px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.97); }
+    .nav-btn { padding:8px 3px 6px; font-size:12px; gap:4px; border-radius:14px; }
+    .nav-btn .nav-icon { display:grid; place-items:center; line-height:0; }
+    .nav-btn .nav-icon svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .nav-btn.active { background:transparent; color:var(--accent); }
+    .nav-btn.active .nav-icon { background:var(--accent-soft); border-radius:99px; padding:5px 18px; margin:-5px 0; }
+    .nav-btn.active .nav-icon svg { stroke-width:2.2; }
+    .toast { font-size:14px; bottom:calc(86px + env(safe-area-inset-bottom)); }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -210,10 +272,10 @@
 
   <nav class="bottom-nav" aria-label="Điều hướng chính">
     <div class="bottom-nav-inner">
-      <button class="nav-btn active" data-page="day"><span class="nav-icon">▤</span><span>Ngày</span></button>
-      <button class="nav-btn" data-page="week"><span class="nav-icon">▦</span><span>Tuần</span></button>
-      <button class="nav-btn" data-page="important"><span class="nav-icon">☆</span><span>Quan trọng</span></button>
-      <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span><span>Cài đặt</span></button>
+      <button class="nav-btn active" data-page="day"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Ngày</span></button>
+      <button class="nav-btn" data-page="week"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5V20M15 9.5V20"/></svg></span><span>Tuần</span></button>
+      <button class="nav-btn" data-page="important"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>Quan trọng</span></button>
+      <button class="nav-btn" data-page="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span>Cài đặt</span></button>
     </div>
   </nav>
 
@@ -980,7 +1042,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.0<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.1<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
