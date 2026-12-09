@@ -1,7 +1,7 @@
 {
-  "name": "Thời gian biểu cá nhân",
-  "short_name": "Thời gian biểu",
-  "description": "Lịch cá nhân theo ngày và tuần, sao chép và chỉnh sửa lịch mặc định cho nhiều ngày.",
+  "name": "MyDay – Lịch hằng ngày",
+  "short_name": "MyDay",
+  "description": "Lịch cá nhân theo ngày và tháng: khung giờ, công việc, ghi chú và việc quan trọng.",
   "lang": "vi-VN",
   "start_url": "./",
   "scope": "./",
@@ -20,13 +20,19 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

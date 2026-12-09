@@ -1,4 +1,4 @@
-# Thời gian biểu cá nhân – PWA 2.0
+# MyDay – PWA 2.6
 
 Ứng dụng thời gian biểu tối giản, ưu tiên điện thoại Android. Có thể cài lên màn hình chính và sử dụng offline sau khi mở lần đầu khi có mạng.
 
