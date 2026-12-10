@@ -1,38 +1,17 @@
 {
-  "name": "MyDay – Lịch hằng ngày",
-  "short_name": "MyDay",
-  "description": "Lịch cá nhân theo ngày và tháng: khung giờ, công việc, ghi chú và việc quan trọng.",
-  "lang": "vi-VN",
+  "name": "MyMoney - Quản lý tiền",
+  "short_name": "MyMoney",
+  "description": "Quản lý tiền cá nhân, lịch trả nợ và dòng tiền. Dữ liệu lưu trên máy của bạn.",
+  "lang": "vi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f8f6",
-  "theme_color": "#f7f8f6",
+  "background_color": "#f4f6f3",
+  "theme_color": "#1b7f5c",
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
