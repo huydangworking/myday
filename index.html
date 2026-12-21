@@ -848,19 +848,57 @@
       }
       reconcileWeeklyRuleDays(targetState);
     }
+    function rangeOfBlock(b) { const st=minutesOf(b.start); let en=minutesOf(b.end); if(en<=st) en+=1440; return [st,en]; }
+    function findCounterpartStrong(list, src, used) {
+      const free=(list||[]).filter(b=>!used||!used.has(b.id));
+      if(src.seriesId) { const linked=free.find(b=>b.seriesId===src.seriesId); if(linked) return linked; }
+      const exact=free.filter(b=>b.start===src.start&&b.end===src.end&&String(b.title||'')===String(src.title||''));
+      if(exact.length===1) return exact[0];
+      const same=free.filter(b=>b.start===src.start&&b.end===src.end);
+      return same.length===1?same[0]:null;
+    }
+    // Khi giờ giữa các ngày không còn giống nhau, chọn khung trùng thời gian nhiều nhất (tối thiểu 50%).
+    function findCounterpartWeak(list, src, used) {
+      const [s0,e0]=rangeOfBlock(src); let best=null,bestScore=0,tie=false;
+      for(const b of (list||[])) {
+        if(used&&used.has(b.id)) continue;
+        const [bs,be]=rangeOfBlock(b);
+        const score=Math.max(0,Math.min(e0,be)-Math.max(s0,bs))/(Math.max(e0,be)-Math.min(s0,bs));
+        if(score>bestScore+1e-9) { best=b; bestScore=score; tie=false; }
+        else if(score>0&&Math.abs(score-bestScore)<1e-9) tie=true;
+      }
+      return best&&bestScore>=0.5&&!tie?best:null;
+    }
+    function findCounterpart(list, src) { return findCounterpartStrong(list,src,null)||findCounterpartWeak(list,src,null); }
     function applyTemplateBlockChanges(targetState, sourceDay, targetDays, changes) {
       let updatedCount=0, skippedCount=0;
-      const changedBlocks=[];
-      for(const change of changes) {
-        const sourceInWorking=(targetState.templates[sourceDay]||[]).find(b=>b.id===change.original.id);
-        if(!sourceInWorking) { skippedCount+=targetDays.length; continue; }
-        const seriesId=change.original.seriesId||uid();
-        sourceInWorking.seriesId=seriesId;
+      const changedBlocks=[], used={};
+      // Ghép trước toàn bộ khung tương ứng (chưa sửa gì) để các thay đổi không làm lệch việc ghép của nhau.
+      const plan=changes.map(change=>({change,src:(targetState.templates[sourceDay]||[]).find(b=>b.id===change.original.id),matches:{}}));
+      for(const pass of ['strong','weak']) for(const p of plan) {
+        if(!p.src) continue;
         for(const dow of targetDays) {
-          const match=dow===sourceDay ? sourceInWorking : findTemplateCounterpart(targetState.templates[dow]||[],change.original);
+          used[dow]||=new Set();
+          if(p.matches[dow]) continue;
+          const m=dow===sourceDay ? (pass==='strong'?p.src:null)
+            : (pass==='strong'?findCounterpartStrong(targetState.templates[dow]||[],p.change.original,used[dow]):findCounterpartWeak(targetState.templates[dow]||[],p.change.original,used[dow]));
+          if(m) { p.matches[dow]=m; used[dow].add(m.id); }
+        }
+      }
+      for(const p of plan) {
+        if(!p.src) { skippedCount+=targetDays.length; continue; }
+        const {change}=p, o=change.original, seriesId=o.seriesId||uid();
+        p.src.seriesId=seriesId;
+        for(const dow of targetDays) {
+          const match=p.matches[dow];
           if(!match) { skippedCount++; continue; }
-          match.start=change.start; match.end=change.end; match.title=change.title; match.seriesId=seriesId; delete match.autoCreated;
-          changedBlocks.push(match);
+          // Chỉ ghi đè những phần người dùng thật sự đổi; giờ riêng của từng ngày được giữ nguyên.
+          const timeChanged=(change.start!==o.start&&match.start!==change.start)||(change.end!==o.end&&match.end!==change.end);
+          if(change.start!==o.start) match.start=change.start;
+          if(change.end!==o.end) match.end=change.end;
+          if(change.title!==String(o.title||'')) { match.title=change.title; delete match.autoCreated; }
+          match.seriesId=seriesId;
+          if(timeChanged) changedBlocks.push(match);
           updatedCount++;
         }
       }
@@ -1151,7 +1189,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 3.0<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 3.1<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -1291,7 +1329,7 @@
         const result=changes.length?applyTemplateBlockChanges(working,sourceDay,targetDays,changes):{updatedCount:0,skippedCount:0};
         let deletedCount=0;
         for(const del of deletions) for(const dow of targetDays){
-          const list=working.templates[dow]||[],m=dow===sourceDay?list.find(x=>x.id===del.id):findTemplateCounterpart(list,del);
+          const list=working.templates[dow]||[],m=dow===sourceDay?list.find(x=>x.id===del.id):findCounterpart(list,del);
           if(m){working.templates[dow]=list.filter(x=>x.id!==m.id);deletedCount++;}
         }
         if(!result.updatedCount&&!deletedCount) return showToast('Không tìm được khung tương ứng trong các ngày đã chọn.',false);
