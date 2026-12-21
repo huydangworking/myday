@@ -332,6 +332,12 @@
     .bulk-del { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#a33a2f; font-weight:650; margin-left:auto; }
     .bulk-del input { width:18px; height:18px; accent-color:#a33a2f; }
     .bulk-edit-row-head span { font-size:12px; }
+    /* v2.8: ô chọn thứ dạng nút bật/tắt, gọn trong mọi hộp thoại */
+    .weekday-picks .weekday-pick { position:relative; display:grid; place-items:center; min-height:44px; padding:0; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; background:var(--surface); color:var(--text); }
+    .weekday-picks .weekday-pick input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .weekday-picks .weekday-pick.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .bulk-del { flex:1 1 100%; margin:0; padding:8px 10px; background:#fbeeec; border-radius:10px; }
+    .toast { z-index:45; }
   </style>
 </head>
 <body>
@@ -1111,7 +1117,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.7<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.9<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -1652,7 +1658,7 @@
           card.insertAdjacentHTML('beforeend',`<div class="block-note"><button class="add-inline" data-xact="note" data-key="${key}">${n?'✎ Sửa ghi chú':'+ Ghi chú'}</button>${n?`<div class="note-text">${escapeHtml(n)}</div>`:''}</div>`);
           if(d!==todayKey())return;
           const a=minutesOf(b.start),z=minutesOf(b.end);
-          if(z>a?(nm>=a&&nm<z):(nm>=a||nm<z)){
+          if(z>a?(nm>=a&&nm<z):nm>=a){
             card.classList.add('now');
             const bt=card.querySelector('.block-time');if(bt)bt.insertAdjacentHTML('beforeend','<span class="now-badge">Bây giờ</span>');
             const nx=(b.tasks||[]).filter(t=>visTask(t,d)).find(t=>!isTaskDone(d,t.id));
@@ -1668,6 +1674,8 @@
       else if(a==='make-custom'){if(!state.exceptions[selectedDate]){setDayBlocks(selectedDate,getBlocks(selectedDate));checkpoint('Đã tạo lịch riêng cho ngày này');render();}}
       else if(a==='note')editNote(el.dataset.key);
     });
+    (function(){const sync=()=>document.querySelectorAll('.weekday-pick').forEach(l=>{const i=l.querySelector('input');l.classList.toggle('on',!!(i&&i.checked));});
+      document.addEventListener('change',sync);new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();})();
     async function boot() {
       state=await loadState();
       if (pendingBlankSetupBackup) {
