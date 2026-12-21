@@ -338,6 +338,7 @@
     .weekday-picks .weekday-pick.on { background:var(--accent); border-color:var(--accent); color:#fff; }
     .bulk-del { flex:1 1 100%; margin:0; padding:8px 10px; background:#fbeeec; border-radius:10px; }
     .toast { z-index:45; }
+    .task-time { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-size:11px; font-weight:700; vertical-align:middle; white-space:nowrap; }
   </style>
 </head>
 <body>
@@ -424,7 +425,22 @@
       return [];
     }
 
+    function findContainingBlock(blocks, start, end) {
+      const rs=minutesOf(start); let re=minutesOf(end); if(re<=rs) re+=1440;
+      let best=null,bestLen=Infinity;
+      for(const b of (blocks||[])) {
+        const bs=minutesOf(b.start); let be=minutesOf(b.end); if(be<=bs) be+=1440;
+        if(rs>=bs && re<=be) {
+          const len=be-bs, exact=(rs===bs&&re===be);
+          if(exact) return b;
+          if(len<bestLen) { best=b; bestLen=len; }
+        }
+      }
+      return best;
+    }
+    const isAutoBlock=b=>!!b.autoCreated||b.title==='Công việc định kỳ';
     function syncWeeklyRuleIntoTemplates(templates, rule) {
+      const touched=[];
       const previousPositions = {};
       let preferredPosition = null;
       for (let dow=0; dow<=6; dow++) {
@@ -432,6 +448,7 @@
           const kept=[];
           (b.tasks||[]).forEach((t,index)=>{
             if (t.weeklyRuleId===rule.id) {
+              if(!touched.some(x=>x.b===b)) touched.push({dow,b});
               const position={id:t.id,blockId:b.id,start:b.start,end:b.end,index};
               previousPositions[dow]=position;
               if (!preferredPosition) preferredPosition=position;
@@ -443,10 +460,10 @@
       for (const dow of (rule.weekdays||[])) {
         if (dow<0 || dow>6) continue;
         templates[dow] ||= [];
-        let target=templates[dow].find(b=>b.start===rule.start && b.end===rule.end);
-        if (!target) target=templates[dow].find(b=>b.start===rule.start);
+        let target=findContainingBlock(templates[dow],rule.start,rule.end);
         if (!target) {
           target=block(rule.start,rule.end,'Công việc định kỳ',[]);
+          target.autoCreated=true;
           templates[dow].push(target);
         }
         target.tasks ||= [];
@@ -454,6 +471,10 @@
         const preferredIndex=previous ? previous.index : (preferredPosition ? preferredPosition.index : target.tasks.length);
         const insertAt=Math.max(0,Math.min(target.tasks.length,preferredIndex));
         target.tasks.splice(insertAt,0,{id:previous?.id||uid(),title:rule.title,duration:String(rule.duration||''),activeDays:null,weeklyRuleId:rule.id});
+      }
+      // Dọn các khung tự tạo trước đó đã trống sau khi quy tắc đổi giờ hoặc đổi ngày.
+      for (const {dow,b} of touched) {
+        if (!(b.tasks||[]).length && isAutoBlock(b)) templates[dow]=(templates[dow]||[]).filter(x=>x!==b);
       }
     }
 
@@ -608,6 +629,18 @@
       return rules;
     }
 
+    // Dữ liệu cũ: khung "Công việc định kỳ" tự tạo nằm trọn trong một khung khác thì gộp vào khung đó.
+    function mergeAutoBlocksIntoContainers(templates) {
+      for(let dow=0;dow<=6;dow++) {
+        for(const a of (templates[dow]||[]).slice()) {
+          if(!isAutoBlock(a)||(a.tasks||[]).some(t=>!t.weeklyRuleId)) continue;
+          const host=findContainingBlock((templates[dow]||[]).filter(x=>x!==a&&!isAutoBlock(x)),a.start,a.end);
+          if(!host) continue;
+          host.tasks=(host.tasks||[]).concat(a.tasks||[]);
+          templates[dow]=templates[dow].filter(x=>x!==a);
+        }
+      }
+    }
     function normalizeState(value) {
       const base=initialState();
       const source=value && typeof value==='object' && !Array.isArray(value) ? value : {};
@@ -642,6 +675,7 @@
         merged.weeklyRules=migrateLegacyWeeklyRules(merged.templates);
         merged.weeklyRules.forEach(rule=>syncWeeklyRuleIntoTemplates(merged.templates,rule));
       }
+      mergeAutoBlocksIntoContainers(merged.templates);
       merged.version=3;
       merged.blankSetupVersion=1;
       return merged;
@@ -825,7 +859,7 @@
         for(const dow of targetDays) {
           const match=dow===sourceDay ? sourceInWorking : findTemplateCounterpart(targetState.templates[dow]||[],change.original);
           if(!match) { skippedCount++; continue; }
-          match.start=change.start; match.end=change.end; match.title=change.title; match.seriesId=seriesId;
+          match.start=change.start; match.end=change.end; match.title=change.title; match.seriesId=seriesId; delete match.autoCreated;
           changedBlocks.push(match);
           updatedCount++;
         }
@@ -1027,7 +1061,7 @@
             return `<li class="task-row" data-task-row data-block-id="${b.id}" data-task-id="${t.id}">
               <input class="task-check" type="checkbox" ${done?'checked':''} data-action="toggle-task" data-task-id="${t.id}" aria-label="Đánh dấu hoàn thành">
               <button type="button" class="task-drag-handle" data-task-drag aria-label="Giữ và kéo để đổi thứ tự" title="Giữ và kéo để đổi thứ tự"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></button>
-              <span class="task-label ${done?'completed':''}">${escapeHtml(t.title)}</span>
+              <span class="task-label ${done?'completed':''}">${escapeHtml(t.title)}${(()=>{const r=t.weeklyRuleId&&(state.weeklyRules||[]).find(x=>x.id===t.weeklyRuleId);return r&&(r.start!==b.start||r.end!==b.end)?`<span class="task-time">${escapeHtml(r.start)}–${escapeHtml(r.end)}</span>`:'';})()}</span>
               <span class="task-actions"><span class="task-duration">${t.duration?escapeHtml(t.duration)+' giờ':''}</span>
                 <button type="button" class="task-order-btn" data-action="move-task" data-direction="up" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển lên trước" title="Chuyển lên trước" ${taskIndex===0?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
                 <button type="button" class="task-order-btn" data-action="move-task" data-direction="down" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển xuống sau" title="Chuyển xuống sau" ${taskIndex===tasks.length-1?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
@@ -1117,7 +1151,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.9<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 3.0<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -1374,7 +1408,7 @@
       const form=`<form id="weeklyRuleForm" class="form-grid">
         <div class="field"><label>Tên công việc</label><input name="title" required maxlength="100" value="${escapeHtml(current.title)}" placeholder="Ví dụ: Dùng BHA 2%"></div>
         <div class="two-col"><div class="field"><label>Giờ bắt đầu</label><input name="start" type="time" value="${escapeHtml(current.start)}" required></div><div class="field"><label>Giờ kết thúc</label><input name="end" type="time" value="${escapeHtml(current.end)}" required></div></div>
-        <div class="field"><label>Áp dụng vào những ngày nào?</label><div class="weekday-picks">${dayOptions.map(d=>`<label class="weekday-pick"><input type="checkbox" name="weekdays" value="${d}" ${(current.weekdays||[]).includes(d)?'checked':''}>${SHORT_DAYS[d]}</label>`).join('')}</div><span class="field-hint">Chọn nhiều ngày. Khi lưu, ứng dụng tự thêm hoặc bỏ công việc ở tất cả các lịch mặc định tương ứng.</span></div>
+        <div class="field"><label>Áp dụng vào những ngày nào?</label><div class="weekday-picks">${dayOptions.map(d=>`<label class="weekday-pick"><input type="checkbox" name="weekdays" value="${d}" ${(current.weekdays||[]).includes(d)?'checked':''}>${SHORT_DAYS[d]}</label>`).join('')}</div><span class="field-hint">Chọn nhiều ngày. Nếu giờ nằm trong một khung giờ mặc định (ví dụ 13:00–13:30 nằm trong 12:00–13:30), công việc được xếp vào khung đó; chỉ khi không có khung nào chứa thì mới tạo khung mới.</span></div>
         <div class="field"><label>Thời lượng dự kiến (giờ, không bắt buộc)</label><input name="duration" type="number" min="0" max="24" step="0.25" value="${escapeHtml(current.duration||'')}"></div>
       </form>`;
       openModal(isEdit?'Sửa công việc lặp theo thứ':'Thêm công việc lặp theo thứ',form,`${isEdit?'<button class="button danger" id="deleteWeeklyRuleFromForm">Xóa quy tắc</button>':''}<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveWeeklyRule">Lưu</button>`);
@@ -1399,7 +1433,11 @@
     function deleteWeeklyRule(id) {
       const rule=state.weeklyRules.find(x=>x.id===id); if(!rule) return;
       confirmModal('Xóa công việc lặp',`Bạn có muốn xóa “${escapeHtml(rule.title)}” khỏi tất cả các ngày trong lịch mặc định không?`,'Xóa quy tắc',()=>{
-        for(let dow=0;dow<=6;dow++) for(const b of (state.templates[dow]||[])) b.tasks=(b.tasks||[]).filter(t=>t.weeklyRuleId!==id);
+        for(let dow=0;dow<=6;dow++) state.templates[dow]=(state.templates[dow]||[]).filter(b=>{
+          const had=(b.tasks||[]).some(t=>t.weeklyRuleId===id);
+          b.tasks=(b.tasks||[]).filter(t=>t.weeklyRuleId!==id);
+          return !(had&&!b.tasks.length&&isAutoBlock(b));
+        });
         state.weeklyRules=state.weeklyRules.filter(x=>x.id!==id);
         checkpoint('Đã xóa quy tắc lặp');render();
       },true);
