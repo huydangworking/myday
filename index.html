@@ -324,6 +324,14 @@
     .bulk-toolbar .button { padding-left:6px; padding-right:6px; }
     .week-stat { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
     .week-stat .panel-head { margin-bottom:8px; } .pct.sm { font-size:17px; }
+    .row-actions { display:flex; gap:6px; flex-shrink:0; }
+    .row-actions .small-btn { min-height:42px; }
+    .danger-ico { display:grid; place-items:center; min-width:42px; color:#a33a2f; }
+    .danger-ico svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    .bulk-edit-row-head { flex-wrap:wrap; }
+    .bulk-del { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#a33a2f; font-weight:650; margin-left:auto; }
+    .bulk-del input { width:18px; height:18px; accent-color:#a33a2f; }
+    .bulk-edit-row-head span { font-size:12px; }
   </style>
 </head>
 <body>
@@ -1088,7 +1096,7 @@
           <div class="copy-note">Bạn có thể áp dụng thay đổi cho nhiều thứ cùng lúc. Lịch riêng của từng ngày cụ thể không bị ghi đè khi sửa lịch mặc định.</div>
           <div style="margin-top:13px">
             ${renderOverlapWarnings(templates,state.templates[(selectedTemplateDay+6)%7]||[],DAY_NAMES[(selectedTemplateDay+6)%7])}
-            ${templates.length?templates.map(b=>{const sum=plannedHours(b.tasks||[]),span=Number(blockHours(b.start,b.end));const allocation=(b.tasks||[]).some(t=>Number(t.duration)>0)?` · ${formatHours(sum)}/${formatHours(span)} giờ dự kiến`:'';return `<div class="settings-row"><div><strong>${escapeHtml(b.start)} – ${escapeHtml(b.end)}</strong><p>${escapeHtml(b.title||'Khung giờ')} · ${(b.tasks||[]).length} công việc${allocation}</p></div><button class="small-btn" data-action="edit-template-block" data-block-id="${b.id}">Sửa</button></div>`;}).join(''):`<div class="empty">Chưa có khung giờ. Bạn có thể thêm khung mới.</div>`}
+            ${templates.length?templates.map(b=>{const ov=getBlockOverlaps(templates).some(p=>p.includes(b));const sum=plannedHours(b.tasks||[]),span=Number(blockHours(b.start,b.end));const allocation=(b.tasks||[]).some(t=>Number(t.duration)>0)?` · ${formatHours(sum)}/${formatHours(span)} giờ dự kiến`:'';return `<div class="settings-row"><div><strong>${escapeHtml(b.start)} – ${escapeHtml(b.end)}</strong><p>${escapeHtml(b.title||'Khung giờ')} · ${(b.tasks||[]).length} công việc${allocation}</p>${ov?'<span class="pill custom">Chồng lấn</span>':''}</div><div class="row-actions"><button class="small-btn" data-action="edit-template-block" data-block-id="${b.id}">Sửa</button><button class="small-btn danger-ico" data-action="delete-template-block" data-block-id="${b.id}" aria-label="Xóa khung giờ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></svg></button></div></div>`;}).join(''):`<div class="empty">Chưa có khung giờ. Bạn có thể thêm khung mới.</div>`}
           </div>
           <div style="margin-top:12px"><button class="button" data-action="add-template-block">+ Thêm khung giờ cho ${DAY_NAMES[selectedTemplateDay]}</button></div>
         </section>
@@ -1103,7 +1111,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.6<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 2.7<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -1155,7 +1163,8 @@
       const b=target.block;
       const dayOptions=isTemplate?`<div class="field"><label>Áp dụng thay đổi cho những ngày nào?</label>${renderWeekdayChecks('templateDays',[selectedTemplateDay])}<span class="field-hint">Chọn nhiều thứ. Ứng dụng tìm khung tương ứng theo mã nhóm hoặc giờ hiện tại; ngày không có khung tương ứng sẽ được bỏ qua. Lịch riêng theo ngày không bị ảnh hưởng.</span></div>`:'';
       const form=`<form id="blockForm" class="form-grid"><div class="two-col"><div class="field"><label>Giờ bắt đầu</label><input name="start" type="time" value="${b.start}" required></div><div class="field"><label>Giờ kết thúc</label><input name="end" type="time" value="${b.end}" required></div></div><div class="field"><label>Tên khung giờ</label><input name="title" value="${escapeHtml(b.title||'')}"></div>${dayOptions}<div class="field"><span class="field-hint">Khung giờ qua đêm, ví dụ 23:00–05:30, được hỗ trợ.</span></div></form>`;
-      openModal('Sửa khung giờ',form,`<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveBlock">Lưu</button>`);
+      openModal('Sửa khung giờ',form,`<button class="button danger" id="deleteBlockBtn">Xóa</button><button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveBlock">Lưu</button>`);
+      $('#deleteBlockBtn').addEventListener('click',()=>{closeModal();deleteBlock(blockId,isTemplate);});
       $('#saveBlock').addEventListener('click',()=>{
         const fd=new FormData($('#blockForm'));
         const start=fd.get('start'),end=fd.get('end');
@@ -1221,26 +1230,33 @@
       const sourceDay=selectedTemplateDay;
       const sourceBlocks=cloneData(state.templates[sourceDay]||[]);
       if(!sourceBlocks.length) return showToast('Ngày này chưa có khung giờ để chỉnh sửa.',false);
-      const rows=sourceBlocks.map((b,i)=>`<div class="bulk-edit-row" data-bulk-row="${i}"><div class="bulk-edit-row-head"><strong>Khung ${i+1}</strong><span>Hiện tại ${escapeHtml(b.start)}–${escapeHtml(b.end)}</span></div><div class="two-col"><div class="field"><label>Giờ bắt đầu</label><input type="time" name="bulkStart${i}" value="${escapeHtml(b.start)}" required></div><div class="field"><label>Giờ kết thúc</label><input type="time" name="bulkEnd${i}" value="${escapeHtml(b.end)}" required></div></div><div class="field"><label>Tên khung giờ</label><input name="bulkTitle${i}" value="${escapeHtml(b.title||'')}" placeholder="Tên khung giờ"></div></div>`).join('');
-      const body=`<form id="bulkEditForm" class="form-grid"><div class="field"><label>Áp dụng vào những ngày nào?</label>${renderWeekdayChecks('bulkDays',[sourceDay])}<span class="field-hint">Chọn một hoặc nhiều thứ. Các ngày được chọn cần có khung tương ứng; khung không tìm thấy sẽ được bỏ qua.</span></div><div class="copy-note">Sửa một hoặc nhiều dòng bên dưới. Chỉ những khung có thay đổi mới được cập nhật. Lịch ngoại lệ theo ngày cụ thể được giữ nguyên.</div><div class="bulk-edit-list">${rows}</div></form>`;
+      const ovs=getBlockOverlaps(sourceBlocks);
+      const rows=sourceBlocks.map((b,i)=>`<div class="bulk-edit-row" data-bulk-row="${i}"><div class="bulk-edit-row-head"><strong>Khung ${i+1}</strong><span>Hiện tại ${escapeHtml(b.start)}–${escapeHtml(b.end)}${ovs.some(p=>p.some(x=>x.id===b.id))?' · ⚠ chồng lấn':''}</span><label class="bulk-del"><input type="checkbox" name="bulkDel${i}"> Xóa khung này</label></div><div class="two-col"><div class="field"><label>Giờ bắt đầu</label><input type="time" name="bulkStart${i}" value="${escapeHtml(b.start)}" required></div><div class="field"><label>Giờ kết thúc</label><input type="time" name="bulkEnd${i}" value="${escapeHtml(b.end)}" required></div></div><div class="field"><label>Tên khung giờ</label><input name="bulkTitle${i}" value="${escapeHtml(b.title||'')}" placeholder="Tên khung giờ"></div></div>`).join('');
+      const body=`<form id="bulkEditForm" class="form-grid"><div class="field"><label>Áp dụng vào những ngày nào?</label>${renderWeekdayChecks('bulkDays',[sourceDay])}<span class="field-hint">Chọn một hoặc nhiều thứ. Các ngày được chọn cần có khung tương ứng; khung không tìm thấy sẽ được bỏ qua.</span></div><div class="copy-note">Sửa một hoặc nhiều dòng bên dưới, hoặc tích “Xóa khung này” để xóa khung (kèm các công việc bên trong) ở những thứ đã chọn. Chỉ những khung có thay đổi mới được cập nhật. Lịch ngoại lệ theo ngày cụ thể được giữ nguyên.</div><div class="bulk-edit-list">${rows}</div></form>`;
       openModal('Chỉnh sửa nhiều khung giờ',body,`<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveBulkEdit">Áp dụng</button>`);
       $('#saveBulkEdit').addEventListener('click',()=>{
         const fd=new FormData($('#bulkEditForm'));
         const targetDays=[...new Set(fd.getAll('bulkDays').map(Number).filter(d=>d>=0&&d<=6))];
         if(!targetDays.length) return showToast('Hãy chọn ít nhất một thứ.',false);
-        const changes=[];
+        const changes=[],deletions=[];
         for(let i=0;i<sourceBlocks.length;i++) {
+          if(fd.get(`bulkDel${i}`)){deletions.push(sourceBlocks[i]);continue;}
           const start=String(fd.get(`bulkStart${i}`)||''),end=String(fd.get(`bulkEnd${i}`)||''),title=String(fd.get(`bulkTitle${i}`)||'').trim();
           if(!start||!end||start===end) return showToast(`Khung ${i+1} có giờ không hợp lệ.`,false);
           const original=sourceBlocks[i];
           if(start!==original.start||end!==original.end||title!==String(original.title||'')) changes.push({index:i,original,start,end,title});
         }
-        if(!changes.length) return showToast('Bạn chưa thay đổi khung giờ nào.',false);
+        if(!changes.length&&!deletions.length) return showToast('Bạn chưa thay đổi khung giờ nào.',false);
         const working=cloneData(state);
-        const result=applyTemplateBlockChanges(working,sourceDay,targetDays,changes);
-        if(!result.updatedCount) return showToast('Không tìm được khung tương ứng trong các ngày đã chọn.',false);
+        const result=changes.length?applyTemplateBlockChanges(working,sourceDay,targetDays,changes):{updatedCount:0,skippedCount:0};
+        let deletedCount=0;
+        for(const del of deletions) for(const dow of targetDays){
+          const list=working.templates[dow]||[],m=dow===sourceDay?list.find(x=>x.id===del.id):findTemplateCounterpart(list,del);
+          if(m){working.templates[dow]=list.filter(x=>x.id!==m.id);deletedCount++;}
+        }
+        if(!result.updatedCount&&!deletedCount) return showToast('Không tìm được khung tương ứng trong các ngày đã chọn.',false);
         closeModal();
-        const summary=`Đã cập nhật ${result.updatedCount} khung${result.skippedCount?`; bỏ qua ${result.skippedCount} khung không tìm thấy`:''}.`;
+        const summary=`${result.updatedCount?`Đã cập nhật ${result.updatedCount} khung`:''}${result.updatedCount&&deletedCount?'; ':''}${deletedCount?`Đã xóa ${deletedCount} khung`:''}${result.skippedCount?`; bỏ qua ${result.skippedCount} khung không tìm thấy`:''}.`;
         commitTemplateWorkingCopy(working,targetDays,'Đã chỉnh sửa hàng loạt khung giờ',summary);
       });
     }
@@ -1503,6 +1519,7 @@
         case 'add-template-block':addBlock(true);break;
         case 'edit-block':editBlock(blockId,false);break;
         case 'edit-template-block':editBlock(blockId,true);break;
+        case 'delete-template-block':deleteBlock(blockId,true);break;
         case 'add-weekly-rule':openWeeklyRuleForm();break;
         case 'edit-weekly-rule':openWeeklyRuleForm(state.weeklyRules.find(x=>x.id===el.dataset.ruleId)||null);break;
         case 'delete-weekly-rule':deleteWeeklyRule(el.dataset.ruleId);break;
