@@ -339,6 +339,40 @@
     .bulk-del { flex:1 1 100%; margin:0; padding:8px 10px; background:#fbeeec; border-radius:10px; }
     .toast { z-index:45; }
     .task-time { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-size:11px; font-weight:700; vertical-align:middle; white-space:nowrap; }
+    .day-cols { display:flex; flex-direction:column; }
+    .col-main, .col-side { display:contents; }
+    .weekday-picks .weekday-pick.dis { opacity:.35; pointer-events:none; }
+    .cp-days .weekday-pick { min-height:54px; padding:4px 0; line-height:1.15; }
+    .cp-days .weekday-pick small { display:block; font-size:11px; font-weight:600; opacity:.8; }
+    .choice { margin-top:8px; text-align:left; }
+    .choice input[type="radio"], .choice input[type="checkbox"] { flex:0 0 20px; width:20px; height:20px; min-height:0; padding:0; margin:2px 0 0; accent-color:var(--accent); }
+    .choice > div { flex:1; min-width:0; text-align:left; } .choice strong, .choice span { display:block; }
+    .choice strong { font-weight:700; } .choice span { font-weight:400; font-size:13px; color:var(--muted); }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    @media (min-width: 900px) {
+      body { padding-left:236px; }
+      .app-shell { width:min(100%,1120px); padding:30px 40px 56px; }
+      .bottom-nav { top:0; right:auto; width:236px; padding:92px 14px 20px; border-top:0; border-right:1px solid var(--line); background:#fff; }
+      .bottom-nav::before { content:"MyDay"; position:absolute; top:26px; left:22px; padding-left:46px; line-height:36px; font-size:22px; font-weight:800; letter-spacing:-.5px; color:var(--accent); background:url(./icon.svg) left center/36px no-repeat; }
+      .bottom-nav-inner { width:100%; display:flex; flex-direction:column; gap:6px; }
+      .nav-btn { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; padding:12px 14px; font-size:15px; cursor:pointer; }
+      .nav-btn .nav-icon, .nav-btn.active .nav-icon { background:transparent; padding:0; margin:0; }
+      .nav-btn.active { background:var(--accent-soft); }
+      .nav-btn:hover:not(.active) { background:var(--surface-2); }
+      .small-btn, .button, .link-btn, .day-chip, .view-tab, .m-cell, .mini-icon, .round-action { cursor:pointer; }
+      .small-btn:hover, .button:hover, .mini-icon:hover, .round-action:hover, .day-chip:hover:not(.selected), .m-cell:hover { filter:brightness(.95); }
+      .page-head.nav-head { flex-direction:row; align-items:flex-end; text-align:left; }
+      .nav-head > div:first-child { flex:1 1 auto; width:auto; }
+      .head-meta { justify-content:flex-start; }
+      .nav-head .nav-tools { margin-left:auto; }
+      .day-cols { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:22px; align-items:start; }
+      .col-main, .col-side { display:flex; flex-direction:column; min-width:0; }
+      .col-side { position:sticky; top:18px; }
+      .m-cell { min-height:88px; }
+      .modal-backdrop { align-items:center; }
+      .modal { width:min(100%,560px); }
+      .toast { left:calc(50% + 118px); bottom:28px; }
+    }
   </style>
 </head>
 <body>
@@ -1103,6 +1137,7 @@
               <span class="task-actions"><span class="task-duration">${t.duration?escapeHtml(t.duration)+' giờ':''}</span>
                 <button type="button" class="task-order-btn" data-action="move-task" data-direction="up" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển lên trước" title="Chuyển lên trước" ${taskIndex===0?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
                 <button type="button" class="task-order-btn" data-action="move-task" data-direction="down" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển xuống sau" title="Chuyển xuống sau" ${taskIndex===tasks.length-1?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+                <button class="mini-icon task-edit-btn" data-xact="copy-task" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Sao chép sang ngày khác" title="Sao chép sang ngày khác"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 017.5 4H15"/></svg></button>
                 <button class="mini-icon task-edit-btn" data-action="edit-task" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Sửa công việc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
               </span>
             </li>`;
@@ -1189,7 +1224,7 @@
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 3.1<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 3.2<br>Giao diện light, tối ưu cho điện thoại, có thể sử dụng offline sau khi mở lần đầu khi có mạng.</div></section>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
@@ -1458,6 +1493,7 @@
         if(!title) return showToast('Hãy nhập tên công việc.',false);
         if(!start||!end||start===end) return showToast('Hãy nhập khung giờ hợp lệ.',false);
         if(!weekdays.length) return showToast('Hãy chọn ít nhất một thứ.',false);
+        if((state.weeklyRules||[]).some(r=>r.id!==(rule&&rule.id)&&String(r.title).trim().toLowerCase()===title.toLowerCase()&&r.start===start&&r.end===end&&(r.weekdays||[]).some(d=>weekdays.includes(d)))) return showToast('Đã có công việc lặp giống vậy ở những ngày này.',false);
         const updated={...(rule||{}),id:rule?.id||uid(),title,start,end,weekdays,duration:String(fd.get('duration')||'')};
         if(isEdit){const index=state.weeklyRules.findIndex(x=>x.id===rule.id);if(index>=0)state.weeklyRules[index]=updated;}
         else state.weeklyRules.push(updated);
@@ -1704,6 +1740,34 @@
       <div class="view-tabs"><button class="view-tab" data-action="switch-page" data-page="day">Ngày</button><button class="view-tab active" data-action="switch-page" data-page="month">Tháng</button></div>
       <section class="panel"><div class="month-head">${head}</div><div class="month-grid">${cells}</div><div class="section-note" style="margin:12px 0 0"><span class="legend custom"></span> Ngày có lịch riêng · Số nhỏ là việc đã xong/tổng việc${tp?` · Đã làm ${formatHours(td)}/${formatHours(tp)} giờ`:''}</div></section>`;
     }
+    function placeTaskCopy(blocks, srcBlock, task) {
+      let host=findContainingBlock(blocks,srcBlock.start,srcBlock.end);
+      if(!host) { host=block(srcBlock.start,srcBlock.end,srcBlock.title||'',[]); blocks.push(host); blocks.sort((a,b)=>minutesOf(a.start)-minutesOf(b.start)); }
+      host.tasks=host.tasks||[];
+      const norm=x=>String(x||'').trim().toLowerCase();
+      if(host.tasks.some(x=>norm(x.title)===norm(task.title))) return false;
+      host.tasks.push({id:uid(),title:task.title,duration:task.duration||'',activeDays:null});
+      return true;
+    }
+    function copyTaskModal(blockId, taskId) {
+      const src=getBlocks(selectedDate).find(b=>b.id===blockId), t=src&&(src.tasks||[]).find(x=>x.id===taskId);
+      if(!t) return;
+      const ws=getWeekStart(selectedDate);
+      const row=off=>`<div class="weekday-picks cp-days">${[0,1,2,3,4,5,6].map(i=>{const k=addDays(ws,off+i),d=parseDate(k),dis=k===selectedDate;return `<label class="weekday-pick ${dis?'dis':''}"><input type="checkbox" name="cpDate" value="${k}" ${dis?'disabled':''}><span>${SHORT_DAYS[d.getDay()]}<small>${d.getDate()}/${d.getMonth()+1}</small></span></label>`;}).join('')}</div>`;
+      const body=`<form id="cpForm" class="form-grid"><div class="field"><label>Công việc</label><div class="note-text" style="margin:0">${escapeHtml(t.title)} · khung ${escapeHtml(src.start)}–${escapeHtml(src.end)}</div></div><div class="field"><label>Sao chép sang ngày nào?</label><span class="field-hint">Tuần này</span>${row(0)}<span class="field-hint">Tuần sau</span>${row(7)}</div><div class="field"><label>Áp dụng như thế nào?</label><label class="choice"><input type="radio" name="cpScope" value="dates" checked><div><strong>Chỉ trong các ngày đã chọn</strong><span>Mỗi ngày được chọn trở thành lịch riêng. Lịch mặc định không bị ảnh hưởng.</span></div></label><label class="choice"><input type="radio" name="cpScope" value="default"><div><strong>Thêm vào lịch mặc định</strong><span>Công việc lặp lại mỗi tuần vào các thứ tương ứng.</span></div></label></div></form>`;
+      openModal('Sao chép công việc',body,`<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="cpGo">Sao chép</button>`);
+      $('#cpGo').onclick=()=>{
+        const fd=new FormData($('#cpForm')), dates=fd.getAll('cpDate'), scope=fd.get('cpScope');
+        if(!dates.length) return showToast('Hãy chọn ít nhất một ngày.',false);
+        let added=0, skipped=0;
+        if(scope==='default') [...new Set(dates.map(k=>parseDate(k).getDay()))].forEach(dow=>{const list=state.templates[dow]||(state.templates[dow]=[]);placeTaskCopy(list,src,t)?added++:skipped++;});
+        else dates.forEach(k=>{const bl=getBlocks(k);if(placeTaskCopy(bl,src,t)){setDayBlocks(k,bl);added++;}else skipped++;});
+        if(!added) return showToast('Công việc này đã có sẵn ở tất cả các ngày đã chọn.',false);
+        closeModal();
+        checkpoint(`Đã sao chép sang ${added} ${scope==='default'?'thứ trong lịch mặc định':'ngày (lịch riêng)'}${skipped?`; bỏ qua ${skipped} nơi đã có công việc cùng tên`:''}.`);
+        render();
+      };
+    }
     function enhance(){
       state.notes=state.notes||{};
       if(currentPage!=='month')monthCursor=null;
@@ -1723,9 +1787,17 @@
         const sched=[...$$('#mainContent .panel')].find(x=>x.textContent.includes('Lịch trình trong ngày'));
         if(sched){
           const custom=!!state.exceptions[d];
+          sched.classList.add('sched-panel');
           if(custom)sched.classList.add('custom-day');
           else sched.insertAdjacentHTML('beforeend','<div style="margin-top:10px"><button class="button soft" data-xact="make-custom">Tạo lịch riêng cho ngày này</button></div>');
           sched.insertAdjacentHTML('afterend',`<section class="panel"><div class="panel-head"><h2>Ghi chú ngày</h2><button class="link-btn" data-xact="note" data-key="${d}">${state.notes[d]?'Sửa':'+ Thêm'}</button></div>${state.notes[d]?`<div class="note-text">${escapeHtml(state.notes[d])}</div>`:'<div class="section-note" style="margin:0">Chưa có ghi chú.</div>'}</section>`);
+        }
+        const pn=[...$$('#mainContent > section.panel')];
+        if(pn.length&&!$('.day-cols')){
+          const wrap=document.createElement('div'),cm=document.createElement('div'),cs=document.createElement('div');
+          wrap.className='day-cols';cm.className='col-main';cs.className='col-side';
+          pn[0].before(wrap);wrap.append(cm,cs);
+          pn.forEach((x,i)=>{x.style.order=i;(x.classList.contains('sched-panel')||x.textContent.includes('Ghi chú ngày')?cm:cs).append(x);});
         }
         const now=new Date(),nm=now.getHours()*60+now.getMinutes();
         getBlocks(d).forEach(b=>{
@@ -1749,6 +1821,7 @@
       if(a==='month-prev'||a==='month-next'){const [y,m]=monthCursor.split('-').map(Number),n=new Date(y,m-1+(a==='month-next'?1:-1),1,12);monthCursor=`${n.getFullYear()}-${pad(n.getMonth()+1)}`;render();}
       else if(a==='make-custom'){if(!state.exceptions[selectedDate]){setDayBlocks(selectedDate,getBlocks(selectedDate));checkpoint('Đã tạo lịch riêng cho ngày này');render();}}
       else if(a==='note')editNote(el.dataset.key);
+      else if(a==='copy-task')copyTaskModal(el.dataset.blockId,el.dataset.taskId);
     });
     (function(){const sync=()=>document.querySelectorAll('.weekday-pick').forEach(l=>{const i=l.querySelector('input');l.classList.toggle('on',!!(i&&i.checked));});
       document.addEventListener('change',sync);new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();})();
