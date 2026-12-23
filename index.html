@@ -857,6 +857,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       merged.exceptions=Object.fromEntries(Object.entries(merged.exceptions).filter(([,v])=>v&&Array.isArray(v.blocks)).map(([k,v])=>[k,{...v,blocks:v.blocks.filter(b=>b&&okTime(b.start)&&okTime(b.end)).map(b=>({...b,tasks:Array.isArray(b.tasks)?b.tasks.filter(Boolean):[]}))}]));
       merged.completions=source.completions && typeof source.completions==='object' && !Array.isArray(source.completions) ? source.completions : {};
       liftChecklists(merged);
+      dropDuplicates(merged);
       merged.important=Array.isArray(source.important) ? source.important : base.important;
       merged.important=merged.important.filter(x=>x && typeof x==='object' && String(x.title||'').trim()).map(x=>({
         ...x,
@@ -1608,6 +1609,21 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
     }
     document.addEventListener('input',e=>{if(e.target.closest('#weeklyRuleForm'))durationHint();});
     document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]'); if(!b) return; $(`#weeklyRuleForm [name=${b.dataset.fix}]`).value=b.dataset.value; durationHint();});
+    // Gộp bản gõ tay trùng tên với công việc lặp trong cùng một khung (lịch mặc định và ngày riêng từ hôm nay).
+    function dropDuplicates(st) {
+      const rules=new Map((st.weeklyRules||[]).map(r=>[r.id,r])), name=t=>String(t.title).trim().toLowerCase();
+      const lists=Object.values(st.templates||{}).concat(Object.entries(st.exceptions||{}).filter(([d])=>d>=todayKey()).map(([,x])=>x.blocks||[]));
+      for(const list of lists) for(const b of list||[]) {
+        const linked=(b.tasks||[]).filter(t=>rules.has(t.weeklyRuleId));
+        b.tasks=(b.tasks||[]).filter(t=>{
+          if(rules.has(t.weeklyRuleId)) return true;
+          const keep=linked.find(k=>name(k)===name(t)); if(!keep) return true;
+          if(t.checklist?.length&&!keep.checklist?.length){keep.checklist=t.checklist;const r=rules.get(keep.weeklyRuleId);if(!r.checklist?.length)r.checklist=cloneData(t.checklist);}
+          for(const key of Object.keys(st.completions||{})) if(key.endsWith('::'+t.id)) st.completions[key.slice(0,-t.id.length)+keep.id]=true;
+          return false;
+        });
+      }
+    }
     function openModal(title,body,actions='') {
       $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="dismiss-modal" aria-label="Đóng">×</button></div>${body}${actions?`<div class="modal-actions">${actions}</div>`:''}`;
       $('#modalBackdrop').classList.add('show');
@@ -1860,6 +1876,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
         if(isEdit){const index=state.weeklyRules.findIndex(x=>x.id===rule.id);if(index>=0)state.weeklyRules[index]=updated;}
         else state.weeklyRules.push(updated);
         syncWeeklyRule(updated);
+        dropDuplicates(state);
         checkpoint(isEdit?'Đã cập nhật lịch lặp cho các ngày đã chọn':'Đã thêm lịch lặp');
         closeModal();render();openSync(updated.id);
       });
