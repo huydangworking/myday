@@ -1,6 +1,6 @@
 # MyDay – PWA 2.6
 
-Ứng dụng thời gian biểu tối giản, ưu tiên điện thoại Android. Có thể cài lên màn hình chính và sử dụng offline sau khi mở lần đầu khi có mạng.
+Ứng dụng thời gian biểu MyDay dành cho máy tính (web). Mở trực tiếp trên trình duyệt hoặc cài thành cửa sổ riêng trên Chrome/Edge, dùng offline sau khi mở lần đầu khi có mạng.
 
 ## Tính năng trong phiên bản 2.0
 
@@ -21,7 +21,7 @@
 2. Upload toàn bộ nội dung bên trong thư mục `thoi-gian-bieu-pwa` lên thư mục gốc của repository GitHub Pages hiện tại.
 3. Ghi đè các file cùng tên, đặc biệt là `index.html` và `sw.js`.
 4. Commit vào branch đang được GitHub Pages sử dụng (thường là `main`).
-5. Mở lại website GitHub Pages trên Chrome Android và chọn menu ⋮ → **Cài đặt ứng dụng** hoặc **Thêm vào màn hình chính** nếu chưa cài.
+5. Mở lại website GitHub Pages trên Chrome hoặc Edge. Nếu muốn có cửa sổ riêng, bấm biểu tượng cài đặt ở cuối thanh địa chỉ.
 
 Không cần tạo repository mới hoặc thay đổi URL GitHub Pages.
 
