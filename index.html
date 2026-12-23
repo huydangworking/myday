@@ -493,6 +493,18 @@ html{min-width:0}
 .m-legend .k-sel{width:18px;height:18px;border:2px solid #000;border-radius:4px}.m-legend .k-own{display:inline-grid;place-items:center;width:22px;height:20px;border-radius:4px;background:var(--custom-soft);color:var(--custom)}
 @media(max-width:759px){.month-grid .m-cell{min-height:72px;padding:3px}.m-cell .tx,.month-grid .m-s{display:none}.m-d{min-width:20px;height:20px}.m-ok{width:16px;height:16px}}
 .view-tabs{display:none!important}
+.me-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:8px}
+.me-card h3{font-size:14px;margin:18px 0 6px}.me-text{white-space:pre-wrap;line-height:1.6;margin:0 0 12px;overflow-wrap:anywhere}.me-muted{color:var(--muted);font-size:13px;margin:8px 0}
+.me-item{display:flex;align-items:center;gap:10px;padding:7px 0}.me-item input{width:18px;height:18px;accent-color:#000;flex:none}.me-item small{margin-left:auto;color:var(--muted);white-space:nowrap}.me-item input:checked+span{text-decoration:line-through}
+.me-cd{font-weight:800;font-variant-numeric:tabular-nums;margin-top:12px}
+.me-track{position:relative;height:40px;margin:4px 14px 0}.me-track::before,.me-track i{content:"";position:absolute;left:0;bottom:4px;height:5px;border-radius:9px;background:var(--surface-3);width:100%}.me-track i{background:#000;width:var(--p)}
+.me-track span{position:absolute;left:var(--p);bottom:9px;transform:translateX(-50%);line-height:0}.me-track svg{width:30px;height:30px;fill:#000}.me-track path{fill:none;stroke:#000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.me-track .leg{transform-origin:10px 15px}.me-track.live .leg{animation:stride .5s ease-in-out infinite alternate}.me-track.live .leg.b{animation-direction:alternate-reverse}
+@keyframes stride{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+@media(prefers-reduced-motion:reduce){.me-track .leg{animation:none!important}}
+.me-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.me-flag{font-weight:800;margin:4px 0}.day-chip.me-day{box-shadow:inset 0 -4px 0 #000}.day-chip.me-day.selected{box-shadow:inset 0 -4px 0 #fff}.me-mark{font-weight:800}
+@media(max-width:999px){.me-grid{grid-template-columns:1fr}}
+@media(max-width:759px){.nav-btn{padding:8px 6px;font-size:13px}.bottom-nav{gap:0}}
 </style>
 </head>
 <body>
@@ -502,6 +514,7 @@ html{min-width:0}
 
   <nav class="bottom-nav" aria-label="Điều hướng chính">
     <div class="bottom-nav-inner">
+<button class="nav-btn" data-page="self">Bản thân</button>
       <button class="nav-btn active" data-page="day"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Ngày</span></button>
       <button class="nav-btn " data-page="month"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Tháng</span></button>
       <button class="nav-btn" data-page="important"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>Quan trọng</span></button>
@@ -1374,16 +1387,110 @@ html{min-width:0}
     function render() {
       const main=$('#mainContent');
       if(currentPage==='week')currentPage='day';
-      if(currentPage==='day') main.innerHTML=renderDay();
+      if(currentPage==='self') main.innerHTML=renderSelf();
+  else if(currentPage==='day') main.innerHTML=renderDay();
       else if(currentPage==='week') main.innerHTML=renderWeek();
       else if(currentPage==='month') main.innerHTML=renderMonth();
       else if(currentPage==='important') main.innerHTML=renderImportantPage();
       else main.innerHTML=renderSettings();
       $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
       enhance();
+  selfMarks();
       if($('#saveStatus')) showSaveStatus('Đã lưu');
     }
 
+    // ===== Hình ảnh bản thân =====
+    function me() {
+      const m = state.self ||= {};
+      for (const k of ['habits','goals','life','archive']) { if(!Array.isArray(m[k])) m[k]=[]; else if(m[k].some(x=>!x)) m[k]=m[k].filter(Boolean); }
+      for (const k of ['start','now','m1','m3']) m[k] = typeof m[k]==='string'?m[k]:'';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(m.start)) m.start='';
+      return m;
+    }
+    function addMonthsKey(k,n) { const d=parseDate(k), t=new Date(d.getFullYear(),d.getMonth()+n,1,12); const day=Math.min(d.getDate(),new Date(t.getFullYear(),t.getMonth()+1,0).getDate()); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(day)}`; }
+    const midnight = k => { const d=parseDate(k); return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); };
+    function habitStats(h) {
+      const m=me(); if(!m.start||m.start>todayKey()) return {done:0,total:0,streak:0};
+      const last=[todayKey(),addDays(addMonthsKey(m.start,1),-1)].sort()[0], days=h.days||{};
+      const past=daysBetween(m.start,last)+(last===todayKey()?0:1);
+      const done=Object.keys(days).filter(k=>k>=m.start&&k<=last&&(!past||k<todayKey())).length, total=past||1;
+      let k=days[last]?last:addDays(last,-1), streak=0; while(k>=m.start&&days[k]){streak++;k=addDays(k,-1);}
+      return {done,total,streak};
+    }
+    function habitRate() { const s=me().habits.map(habitStats), t=s.reduce((a,x)=>a+x.total,0); return t?Math.round(s.reduce((a,x)=>a+x.done,0)/t*100):0; }
+    const goalRate = () => { const g=me().goals; return g.length?Math.round(g.filter(x=>x.done).length/g.length*100):0; };
+    function countdown(months) {
+      const m=me(), a=midnight(m.start), z=midnight(addMonthsKey(m.start,months)), now=Date.now();
+      const left=Math.max(0,(now<a?a:z)-now), s=Math.floor(left/1000);
+      const text=now>=z?'Đã tới mốc':`${now<a?'Bắt đầu sau':'Còn'} ${Math.floor(s/86400)} ngày ${pad(Math.floor(s/3600)%24)} giờ ${pad(Math.floor(s/60)%60)} phút ${pad(s%60)} giây`;
+      return {text, pct:Math.min(100,Math.max(0,(now-a)/(z-a)*100)), live:now>=a&&now<z};
+    }
+    const RUNNER='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2.6"/><path class="body" d="M13 8l-3 7M12.500 9L8 9.500 6 13M12.500 9l3 3 4-.500"/><path class="leg a" d="M10 15l5 2.500-1 5"/><path class="leg b" d="M10 15l-3 4-5 .500"/></svg>';
+    function runnerBar(months) {
+      if(!me().start) return '<p class="me-muted">Chọn ngày bắt đầu để đếm ngược.</p>';
+      const c=countdown(months);
+      return `<div class="me-cd" data-cd="${months}">${c.text}</div><div class="me-track ${c.live?'live':''}" data-track="${months}" style="--p:${c.pct}%"><i></i><span>${RUNNER}</span></div><div class="me-ends"><span>${formatDate(me().start,true)}</span><span>⚑ ${formatDate(addMonthsKey(me().start,months),true)}</span></div>`;
+    }
+    function checkRow(list,x,checked,extra='',off=false) { return `<label class="me-item"><input type="checkbox" data-self="${list}" data-id="${escapeHtml(x.id)}" ${checked?'checked':''} ${off?'disabled':''}><span>${escapeHtml(x.text)}</span><small>${extra}</small></label>`; }
+    function habitRows(date) {
+      const m=me(), on=m.start&&date>=m.start&&date<addMonthsKey(m.start,1)&&date<=todayKey();
+      return m.habits.map(h=>checkRow('habits',h,h.days?.[date],habitStats(h).streak?`chuỗi ${habitStats(h).streak} ngày`:'',!on)).join('')||'<p class="me-muted">Chưa có thói quen.</p>';
+    }
+    function meCard(title,kind,body) { return `<section class="panel me-card"><div class="panel-head"><h2>${title}</h2><button class="link-btn" data-self-edit="${kind}">Sửa</button></div>${body}</section>`; }
+    function renderSelf() {
+      const m=me(), text=v=>v?`<p class="me-text">${escapeHtml(v)}</p>`:'<p class="me-muted">Bấm “Sửa” để mô tả.</p>';
+      const started=m.start&&m.start<=todayKey(), rate=habitRate(), gr=goalRate();
+      const pace1=rate>=80?'Giữ nhịp tốt':rate>=50?'Cần đều hơn':'Đang đứt nhịp';
+      const pace3=started&&m.goals.length?(gr+10>=countdown(3).pct?'Đúng nhịp':'Đang chậm hơn thời gian'):'';
+      return `<div class="page-head nav-head"><div><div class="eyebrow">${m.start?'Chu kỳ từ '+formatDate(m.start,true):'Chưa bắt đầu chu kỳ'}</div><h1>Hình ảnh bản thân</h1></div><div class="nav-tools"><button class="button" data-self-edit="start">Ngày bắt đầu</button>${started?'<button class="button" data-self-edit="close">Chu kỳ mới</button>':''}</div></div>
+      ${meCard('Mục tiêu dài hạn','life',(m.life.map(x=>checkRow('life',x,x.done,x.done?'đạt '+formatDate(x.done,true):'')).join('')||'<p class="me-muted">Những điều bạn muốn đạt được trong đời.</p>'))}
+      <div class="me-grid">${meCard('Hiện tại','now',text(m.now))}
+      ${meCard('1 tháng tới','m1',text(m.m1)+runnerBar(1)+`<h3>Thói quen hôm nay</h3>${habitRows(todayKey())}${started&&m.habits.length?`<p class="me-muted">${m.start===todayKey()?`Hôm nay ${m.habits.filter(h=>h.days?.[m.start]).length}/${m.habits.length}`:`Đều đặn ${rate}% (đến hôm qua) · ${pace1}`}</p>`:''}`)}
+      ${meCard('3 tháng tới','m3',text(m.m3)+runnerBar(3)+`<h3>Mục tiêu ngắn hạn</h3>${m.goals.map(x=>checkRow('goals',x,x.done)).join('')||'<p class="me-muted">Chưa có mục tiêu.</p>'}${m.goals.length?`<p class="me-muted">Đạt ${gr}%${pace3?' · '+pace3:''}</p>`:''}`)}</div>
+      ${m.archive.length?`<section class="panel"><div class="panel-head"><h2>Chu kỳ trước</h2></div>${m.archive.slice(-6).reverse().map(a=>`<p class="me-text"><strong>${formatDate(a.start,true)} – ${formatDate(a.end,true)}</strong> · thói quen ${Number(a.rate)||0}% · mục tiêu ${escapeHtml(a.goals)}<br><span class="me-muted">${escapeHtml(a.now||'')}</span></p>`).join('')}</section>`:''}`;
+    }
+    function milestones(k) { const s=me().start; return !s?[]:[[s,'▶ Bắt đầu'],[addMonthsKey(s,1),'⚑ Mốc 1 tháng'],[addMonthsKey(s,3),'⚑ Mốc 3 tháng']].filter(x=>x[0]===k).map(x=>x[1]); }
+    function selfMarks() {
+      const m=me();
+      if(currentPage==='month') $$('.m-cell[data-date]').forEach(c=>milestones(c.dataset.date).forEach(t=>{c.querySelector('.m-s').insertAdjacentHTML('beforebegin',`<span class="m-tag me-mark">${t[0]}<span class="tx">${t.slice(1)}</span></span>`);c.title+=' · '+t.slice(2);}));
+      if(currentPage!=='day') return;
+      $$('.day-chip[data-date]').forEach(c=>{const t=milestones(c.dataset.date);if(t.length){c.classList.add('me-day');c.title=t.join(', ');}});
+      const marks=milestones(selectedDate), inMonth=m.start&&selectedDate>=m.start&&selectedDate<addMonthsKey(m.start,1);
+      const side=$('#mainContent .col-side'); if(!side||(!marks.length&&!(inMonth&&m.habits.length))) return;
+      side.insertAdjacentHTML('beforeend',`<section class="panel me-side" style="order:1"><div class="panel-head"><h2>Bản thân</h2><button class="link-btn" data-action="switch-page" data-page="self">Mở →</button></div>${marks.map(t=>`<p class="me-flag">${t}</p>`).join('')}${inMonth?`<p class="me-muted">Ngày ${daysBetween(m.start,selectedDate)+1} của tháng thói quen</p>${habitRows(selectedDate)}`:''}</section>`);
+    }
+    function editSelf(kind) {
+      const m=me(), cancel='<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="meSave">Lưu</button>';
+      const area=(id,label,v,hint='')=>`<div class="field"><label>${label}</label><textarea id="${id}" rows="4">${escapeHtml(v)}</textarea>${hint?`<span class="field-hint">${hint}</span>`:''}</div>`;
+      const lines=l=>l.map(x=>x.text).join('\n'), warn='Mỗi dòng một mục. Đổi chữ của một dòng sẽ tính là mục mới.';
+      const lists={life:['life','Mục tiêu dài hạn'],m1:['habits','Thói quen (tối đa 5)'],m3:['goals','Mục tiêu ngắn hạn']};
+      let body;
+      if(kind==='start') body=`<div class="field"><label>Ngày bắt đầu</label><input type="date" id="meStart" value="${m.start||todayKey()}"><span class="field-hint">Mốc 1 tháng và 3 tháng tính từ ngày này.</span></div>`;
+      else if(kind==='close') body='<p>Lưu kết quả chu kỳ này vào “Chu kỳ trước”. Mục tiêu chưa đạt và thói quen được giữ lại, lượt đánh dấu được làm mới.</p>';
+      else body=(kind==='life'?'':area('meText','Mô tả hình ảnh',m[kind]))+(lists[kind]?area('meList',lists[kind][1],lines(m[lists[kind][0]]),warn):'');
+      openModal(kind==='start'?'Bắt đầu chu kỳ':kind==='close'?'Kết thúc chu kỳ':'Cập nhật',body,cancel);
+      $('#meSave').onclick=()=>{
+        const s=me();
+        if(kind==='start') s.start=$('#meStart').value;
+        else if(kind==='close') {
+          s.archive.push({start:s.start,end:[todayKey(),addMonthsKey(s.start,3)].sort()[0],rate:habitRate(),goals:`${s.goals.filter(x=>x.done).length}/${s.goals.length}`,now:s.now});
+          s.goals=s.goals.filter(x=>!x.done); s.habits.forEach(h=>h.days={}); s.start='';
+        } else {
+          if($('#meText')) s[kind]=$('#meText').value.trim();
+          if(lists[kind]) { const key=lists[kind][0]; s[key]=toChecklist($('#meList').value,s[key]); if(key==='habits') s[key]=s[key].slice(0,5); }
+        }
+        closeModal(); checkpoint('Đã lưu'); render();
+      };
+    }
+    document.addEventListener('click',e=>{const b=e.target.closest('[data-self-edit]');if(b)editSelf(b.dataset.selfEdit);});
+    document.addEventListener('change',e=>{
+      const t=e.target; if(!t.dataset?.self) return;
+      const x=me()[t.dataset.self].find(v=>v.id===t.dataset.id); if(!x) return;
+      if(t.dataset.self==='habits'){const d=currentPage==='day'?selectedDate:todayKey(); x.days||={}; if(t.checked)x.days[d]=true; else delete x.days[d];}
+      else x.done=t.checked?todayKey():'';
+      checkpoint('Đã cập nhật'); render();
+    });
+    setInterval(()=>$$('[data-cd]').forEach(el=>{const n=el.dataset.cd,c=countdown(Number(n)),tr=$(`[data-track="${n}"]`);el.textContent=c.text;tr.style.setProperty('--p',c.pct+'%');tr.classList.toggle('live',c.live);}),1000);
     function openModal(title,body,actions='') {
       $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="close-modal" aria-label="Đóng">×</button></div>${body}${actions?`<div class="modal-actions">${actions}</div>`:''}`;
       $('#modalBackdrop').classList.add('show');
