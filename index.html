@@ -510,6 +510,10 @@ html{min-width:0}
 body,.app-shell{min-height:calc(100vh / var(--z))}
 .modal{max-height:min(calc(88vh / var(--z)),800px)}
 .block-head .next-hint{margin:0;padding:6px 8px;font-size:13px;overflow-wrap:anywhere;width:100%}
+.sync-box{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border:1.5px solid #000;border-radius:10px;padding:12px 14px;margin:0 0 12px;background:#fff}.sync-box p{margin:4px 0 0;font-size:13px}.sync-actions{display:flex;gap:8px}
+.sync-chip{display:inline-block;margin-top:6px;border:1px solid #000;border-radius:99px;background:#fff;color:#000;padding:4px 10px;font-size:13px;font-weight:700}
+.sync-list{max-height:260px;overflow:auto}.sync-row{display:flex;gap:10px;align-items:center;padding:8px 0}.sync-row input{width:18px;height:18px;accent-color:#000}.sync-row small{margin-left:auto;color:var(--muted)}
+#durWarn{position:sticky;bottom:0;z-index:2;grid-column:1/-1;background:#fff;margin-top:8px;border:1.5px solid #000;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px}#durWarn[hidden]{display:none}#durWarn p{margin:0;width:100%;font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -612,6 +616,10 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       return best;
     }
     const isAutoBlock=b=>!!b.autoCreated||b.title==='Công việc định kỳ';
+    function stampTimes(st,groups,force) {
+      const rules=new Map((st.weeklyRules||[]).map(r=>[r.id,r]));
+      groups.forEach(g=>Object.values(g||{}).forEach(l=>(l||[]).forEach(b=>(b.tasks||[]).forEach(t=>{const r=rules.get(t.weeklyRuleId);if(r&&(force||!t.at))t.at=[r.start,r.end];}))));
+    }
     function toChecklist(text, old=[]) {
       const rest=[...old];
       return String(text).split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const i=rest.findIndex(x=>x.text===line);return i>=0?rest.splice(i,1)[0]:{id:uid(),text:line};});
@@ -622,6 +630,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       lists.forEach(l=>(l||[]).forEach(b=>(b.tasks||[]).forEach(t=>{if(map[t.id]&&!t.checklist)t.checklist=JSON.parse(JSON.stringify(map[t.id]));
         const r=(st.weeklyRules||[]).find(x=>x.id===t.weeklyRuleId); if(r&&t.checklist&&!r.checklist)r.checklist=JSON.parse(JSON.stringify(t.checklist));})));
       st.subtasks={};
+      stampTimes(st,[st.templates,...(st.history||[]).map(h=>h.templates),Object.values(st.exceptions||{}).map(x=>x.blocks)]);
     }
     function syncWeeklyRuleIntoTemplates(templates, rule) {
       const touched=[];
@@ -937,6 +946,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       if (el) el.innerHTML = `<span class="save-dot"></span>${escapeHtml(text)}`;
     }
     function checkpoint(message='Đã cập nhật') {
+      stampTimes(state,[state.templates],true);
       Object.values(state.templates).forEach(l=>l.sort(byStart));
       Object.values(state.exceptions).forEach(x=>x?.blocks?.sort(byStart));
       const yesterday=addDays(todayKey(),-1); state.history ||= [];
@@ -975,6 +985,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       return JSON.parse(JSON.stringify(source || [])).sort(byStart);
     }
     function setDayBlocks(date, blocks) {
+      markOwnEdits(date,blocks);
       state.exceptions[date] = {blocks};
     }
     function getWeekStart(date) {
@@ -1294,7 +1305,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
             return `<li class="task-row" data-task-row data-block-id="${b.id}" data-task-id="${t.id}">
               <input class="task-check" type="checkbox" ${done?'checked':''} data-action="toggle-task" data-task-id="${t.id}" aria-label="Đánh dấu hoàn thành">
               <button type="button" class="task-drag-handle" data-task-drag aria-label="Giữ và kéo để đổi thứ tự" title="Giữ và kéo để đổi thứ tự"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></button>
-              <span class="task-label ${done?'completed':''}"><span class="tt">${escapeHtml(t.title)}</span>${(()=>{const r=t.weeklyRuleId&&(state.weeklyRules||[]).find(x=>x.id===t.weeklyRuleId);return r&&(r.start!==b.start||r.end!==b.end)?`<span class="task-time">${escapeHtml(r.start)}–${escapeHtml(r.end)}</span>`:'';})()}</span>
+              <span class="task-label ${done?'completed':''}"><span class="tt">${escapeHtml(t.title)}</span>${(()=>{const r=t.weeklyRuleId&&(t.at?{start:t.at[0],end:t.at[1]}:(state.weeklyRules||[]).find(x=>x.id===t.weeklyRuleId));return r&&(r.start!==b.start||r.end!==b.end)?`<span class="task-time">${escapeHtml(r.start)}–${escapeHtml(r.end)}</span>`:'';})()}</span>
               <span class="task-actions"><span class="task-duration">${t.duration?escapeHtml(t.duration)+' giờ':''}</span>
                 <button type="button" class="task-order-btn" data-action="move-task" data-direction="up" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển lên trước" title="Chuyển lên trước" ${taskIndex===0?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
                 <button type="button" class="task-order-btn" data-action="move-task" data-direction="down" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển xuống sau" title="Chuyển xuống sau" ${taskIndex===tasks.length-1?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
@@ -1401,6 +1412,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
       enhance();
   selfMarks();
+  syncMarks();
       if($('#saveStatus')) showSaveStatus('Đã lưu');
     }
 
@@ -1504,6 +1516,98 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       if(modalDirty() && !confirm('Bạn có thay đổi chưa lưu. Đóng và bỏ thay đổi?')) return;
       closeModal();
     }
+    // ===== Đồng bộ công việc lặp lại vào ngày riêng (từ hôm nay trở đi) =====
+    const sameName = (a,b) => String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+    function hostFor(blocks,r) {
+      const found=findContainingBlock(blocks,r.start,r.end); if(found) return found;
+      const span=(a,z)=>{const s=minutesOf(a);let e=minutesOf(z);if(e<=s)e+=1440;return [s,e];}, [s,e]=span(r.start,r.end);
+      let best=null,len=0; for(const b of blocks){const [x,y]=span(b.start,b.end),n=Math.min(e,y)-Math.max(s,x);if(n>len){best=b;len=n;}} return best;
+    }
+    function instanceOf(blocks,r) {
+      const all=blocks.flatMap(b=>(b.tasks||[]).map(t=>({b,t})));
+      return all.find(x=>x.t.weeklyRuleId===r.id) || all.find(x=>!x.t.weeklyRuleId&&sameName(x.t.title,r.title));
+    }
+    const ruleDue = (date,r) => (r.weekdays||[]).includes(parseDate(date).getDay());
+    const ruleSig = (date,r) => JSON.stringify([r.title,r.start,r.end,String(r.duration||''),(r.checklist||[]).map(x=>x.text),ruleDue(date,r)]);
+    function driftStatus(date,r,blocks) {
+      const x=instanceOf(blocks,r), due=ruleDue(date,r);
+      if(!x) return due?'chưa có':'';
+      if(!due) return x.t.weeklyRuleId?'không còn lặp vào thứ này':'';
+      const host=hostFor(blocks,r);
+      const same=x.t.weeklyRuleId===r.id && (!x.t.at||x.t.at.join()===[r.start,r.end].join()) && x.t.title===r.title && String(x.t.duration||'')===String(r.duration||'') && (x.t.checklist||[]).map(c=>c.text).join('\n')===(r.checklist||[]).map(c=>c.text).join('\n') && host?.id===x.b.id;
+      return same?'':'đang khác';
+    }
+    function driftList(ruleId,date) {
+      const dates=date?[date]:Object.keys(state.exceptions).sort(), out=[];
+      for(const d of dates) {
+        if(d<todayKey()||!state.exceptions[d]) continue;
+        const blocks=state.exceptions[d].blocks||[];
+        for(const r of state.weeklyRules||[]) {
+          if(ruleId&&r.id!==ruleId) continue;
+          if(state.ruleSkips?.[`${d}|${r.id}`]===ruleSig(d,r)) continue;
+          const status=driftStatus(d,r,blocks); if(status) out.push({date:d,rule:r,status});
+        }
+      }
+      return out;
+    }
+    function applyRule(date,r) {
+      let blocks=getBlocks(date); const x=instanceOf(blocks,r), at=x?x.b.tasks.indexOf(x.t):-1;
+      if(x) x.b.tasks=x.b.tasks.filter(t=>t!==x.t);
+      if(ruleDue(date,r)) {
+        let host=hostFor(blocks,r);
+        if(!host){host=block(r.start,r.end,'Công việc định kỳ',[]);host.autoCreated=true;blocks.push(host);}
+        host.tasks ||= [];
+        const fallback=(state.templates[parseDate(date).getDay()]||[]).flatMap(b=>b.tasks||[]).find(t=>t.weeklyRuleId===r.id)?.id;
+        host.tasks.splice(x&&x.b===host?at:host.tasks.length,0,{...(x?.t||{}),id:x?.t.id||fallback||uid(),title:r.title,duration:String(r.duration||''),activeDays:null,weeklyRuleId:r.id,at:[r.start,r.end],checklist:cloneData(r.checklist||[])});
+      }
+      blocks=blocks.filter(b=>(b.tasks||[]).length||!isAutoBlock(b)).sort(byStart);
+      state.exceptions[date]={...state.exceptions[date],blocks};
+    }
+    function keepDay(date,r) { (state.ruleSkips ||= {})[`${date}|${r.id}`]=ruleSig(date,r); }
+    // Người dùng tự sửa công việc lặp trong một ngày thì không nhắc lại về chính thay đổi đó.
+    function markOwnEdits(date,next) {
+      const view=(list,r)=>{const x=instanceOf(list,r);return x?JSON.stringify([x.t.title,x.t.duration,x.t.checklist,x.b.start,x.b.end]):'';};
+      const prev=getBlocks(date);
+      for(const r of state.weeklyRules||[]) if(view(prev,r)!==view(next,r)) keepDay(date,r);
+    }
+    const dayName = d => `${DAY_NAMES[parseDate(d).getDay()]}, ${formatDate(d,true)}`;
+    function openSync(ruleId) {
+      const list=driftList(ruleId); if(!list.length) return;
+      const r=list[0].rule;
+      openModal('Cập nhật cả ngày riêng?',`<p style="margin:0 0 10px"><strong>${escapeHtml(r.title)}</strong> · ${r.start}–${r.end}. Những ngày riêng sau chưa theo thiết lập này:</p><div class="choice-list sync-list">${list.map(x=>`<label class="sync-row"><input type="checkbox" name="syncDay" value="${x.date}" checked><span>${dayName(x.date)}</span><small>${x.status}</small></label>`).join('')}</div>`,
+        '<button class="button" id="syncKeep">Giữ nguyên các ngày này</button><button class="button primary" id="syncGo">Cập nhật ngày đã chọn</button>');
+      const run=apply=>{ const picked=new Set($$('input[name="syncDay"]:checked').map(i=>i.value));
+        list.forEach(x=>apply&&picked.has(x.date)?applyRule(x.date,x.rule):keepDay(x.date,x.rule));
+        closeModal(); checkpoint(apply?`Đã cập nhật ${picked.size} ngày riêng`:'Đã giữ nguyên ngày riêng'); render(); };
+      $('#syncGo').onclick=()=>run(true); $('#syncKeep').onclick=()=>run(false);
+    }
+    function syncMarks() {
+      if(currentPage==='settings') { const n={}; driftList().forEach(x=>n[x.rule.id]=(n[x.rule.id]||0)+1);
+        for(const [id,c] of Object.entries(n)) $(`[data-action="edit-weekly-rule"][data-rule-id="${id}"]`)?.closest('.settings-row').firstElementChild.insertAdjacentHTML('beforeend',`<button class="sync-chip" data-sync="rule" data-id="${escapeHtml(id)}">${c} ngày riêng chưa theo · Xem</button>`);
+      }
+      if(currentPage!=='day') return;
+      const list=driftList(null,selectedDate), at=$('#mainContent .schedule-list'); if(!list.length||!at) return;
+      at.insertAdjacentHTML('beforebegin',`<div class="sync-box"><div><strong>Ngày riêng này chưa theo công việc lặp lại</strong>${list.map(x=>`<p>${escapeHtml(x.rule.title)} · ${x.rule.start}–${x.rule.end} · ${x.status}</p>`).join('')}</div><div class="sync-actions"><button class="button primary" data-sync="apply">Cập nhật ngày này</button><button class="button" data-sync="keep">Giữ nguyên</button></div></div>`);
+    }
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('[data-sync]'); if(!b) return;
+      if(b.dataset.sync==='rule') return openSync(b.dataset.id);
+      const apply=b.dataset.sync==='apply';
+      driftList(null,selectedDate).forEach(x=>apply?applyRule(x.date,x.rule):keepDay(x.date,x.rule));
+      checkpoint(apply?'Đã cập nhật ngày này':'Đã giữ nguyên'); render();
+    });
+    // Nhắc khi thời lượng dài hơn khung giờ của công việc lặp (không chặn lưu).
+    function durationHint() {
+      const f=$('#weeklyRuleForm'); if(!f) return;
+      const dur=f.querySelector('[name=duration]'), start=f.querySelector('[name=start]').value, end=f.querySelector('[name=end]').value;
+      let box=$('#durWarn'); if(!box){box=document.createElement('div');box.id='durWarn';box.setAttribute('role','status');f.append(box);}
+      const span=start&&end&&start!==end?(minutesOf(end)-minutesOf(start)+1440)%1440:0, mins=Math.round(Number(dur.value)*60);
+      box.hidden=!(span&&mins>span&&mins<1440); if(box.hidden) return;
+      const fit=formatHours(span/60), to=(minutesOf(start)+mins)%1440, newEnd=`${pad(Math.floor(to/60))}:${pad(to%60)}`;
+      box.innerHTML=`<p>Thời lượng ${formatHours(mins/60)} giờ dài hơn khung ${start}–${end} (${span} phút).</p><button type="button" class="button" data-fix="duration" data-value="${fit}">Đổi thời lượng thành ${fit} giờ</button><button type="button" class="button" data-fix="end" data-value="${newEnd}">Kéo giờ kết thúc đến ${newEnd}</button>`;
+    }
+    document.addEventListener('input',e=>{if(e.target.closest('#weeklyRuleForm'))durationHint();});
+    document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]'); if(!b) return; $(`#weeklyRuleForm [name=${b.dataset.fix}]`).value=b.dataset.value; durationHint();});
     function openModal(title,body,actions='') {
       $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="dismiss-modal" aria-label="Đóng">×</button></div>${body}${actions?`<div class="modal-actions">${actions}</div>`:''}`;
       $('#modalBackdrop').classList.add('show');
@@ -1742,6 +1846,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
         <div class="field"><label>Thời lượng dự kiến (giờ, không bắt buộc)</label><input name="duration" type="number" min="0" max="24" step="0.25" value="${escapeHtml(current.duration||'')}"></div>
       </form>`;
       openModal(isEdit?'Sửa công việc lặp lại':'Thêm công việc lặp lại',form,`${isEdit?'<button class="button danger" id="deleteWeeklyRuleFromForm">Xóa quy tắc</button>':''}<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveWeeklyRule">Lưu</button>`);
+      durationHint();
       $('#saveWeeklyRule').addEventListener('click',()=>{
         const fd=new FormData($('#weeklyRuleForm'));
         const title=String(fd.get('title')||'').trim();
@@ -1756,19 +1861,20 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
         else state.weeklyRules.push(updated);
         syncWeeklyRule(updated);
         checkpoint(isEdit?'Đã cập nhật lịch lặp cho các ngày đã chọn':'Đã thêm lịch lặp');
-        closeModal();render();
+        closeModal();render();openSync(updated.id);
       });
       if(isEdit) $('#deleteWeeklyRuleFromForm').addEventListener('click',()=>{closeModal();deleteWeeklyRule(rule.id);});
     }
 
     function deleteWeeklyRule(id) {
       const rule=state.weeklyRules.find(x=>x.id===id); if(!rule) return;
-      confirmModal('Xóa công việc lặp',`Bạn có muốn xóa “${escapeHtml(rule.title)}” khỏi tất cả các ngày trong lịch mặc định không?`,'Xóa quy tắc',()=>{
+      confirmModal('Xóa công việc lặp',`Bạn có muốn xóa “${escapeHtml(rule.title)}” khỏi lịch mặc định và các ngày riêng từ hôm nay không? Ngày đã qua được giữ nguyên.`,'Xóa quy tắc',()=>{
         for(let dow=0;dow<=6;dow++) state.templates[dow]=(state.templates[dow]||[]).filter(b=>{
           const had=(b.tasks||[]).some(t=>t.weeklyRuleId===id);
           b.tasks=(b.tasks||[]).filter(t=>t.weeklyRuleId!==id);
           return !(had&&!b.tasks.length&&isAutoBlock(b));
         });
+        for(const [d,x] of Object.entries(state.exceptions)) if(d>=todayKey()) x.blocks=(x.blocks||[]).filter(b=>{const had=(b.tasks||[]).some(t=>t.weeklyRuleId===id);b.tasks=(b.tasks||[]).filter(t=>t.weeklyRuleId!==id);return !(had&&!b.tasks.length&&isAutoBlock(b));});
         state.weeklyRules=state.weeklyRules.filter(x=>x.id!==id);
         checkpoint('Đã xóa quy tắc lặp');render();
       },true);
