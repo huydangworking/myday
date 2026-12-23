@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f8f6">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="MyDay – lịch cá nhân theo ngày và tháng, khung giờ, công việc và việc quan trọng." />
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -414,6 +414,53 @@
     @media (max-width:1099px) { .day-cols, .day-cols.cols-settings, .day-cols.cols-important { grid-template-columns:minmax(0,1fr); } .cols-day .col-side { position:static; } }
     @media (min-width:1500px) { .app-shell { width:min(100%,1640px); } .day-cols { grid-template-columns:minmax(0,1fr) 380px; } .day-cols.cols-settings, .day-cols.cols-important { grid-template-columns:minmax(0,1fr) 460px; } }
   </style>
+<style id="mono">
+:root{--bg:#fff;--surface:#fff;--surface-2:#f5f5f5;--surface-3:#e8e8e8;--text:#000;--muted:#5c5c5c;--line:#e4e4e4;--line-strong:#c4c4c4;--accent:#000;--accent-soft:#f0f0f0;--danger:#000;--danger-soft:#f0f0f0;--warning:#333;--warning-soft:#f2f2f2;--custom:#52525b;--custom-soft:#ececef;--radius:10px}
+body{font-size:15px}
+.panel-kicker,.item-meta,.block-label,.block-duration,.block-planning,.section-note,.field-hint,.settings-row p,.reorder-hint,.week-day-date,.week-day-preview,.week-day-count,.status,.pill,.day-chip .dow,.m-s,.choice span,.field label,.overlap-warning,.muted-box,.copy-note,.now-badge,.sub-count,.task-duration,.task-time,.bulk-edit-row-head span{font-size:13px}
+.add-inline,.link-btn,.small-btn,.button,.view-tab,.nav-btn,.sub-item,.note-text,.settings-row strong,.item-name{font-size:14px}
+.nav-head h1{font-size:30px;font-weight:700}.panel h2{font-size:18px}.task-label{font-size:15px}
+.task-label .tt{white-space:pre-wrap}
+.eyebrow{text-transform:none;letter-spacing:0;font-size:14px}
+.panel{border:0;border-top:1px solid #000;border-radius:0;padding:18px 0;box-shadow:none;background:transparent}
+.week-strip{gap:0;border-block:1px solid var(--line)}
+.day-chip,.day-chip.today:not(.selected){border:0;border-radius:0;background:#fff}
+.day-chip.selected,.day-chip.custom.selected{border-radius:8px}
+.schedule-list{gap:0}
+.block-card,.panel.custom-day .block-card{border:0;border-bottom:1px solid var(--line);border-radius:0;grid-template-columns:168px minmax(0,1fr)}
+.block-card>.block-head{background:transparent;border-right:1px solid var(--line);padding:16px 12px 16px 0;gap:8px}
+.block-head .block-time{font-size:17px;font-variant-numeric:tabular-nums}
+.block-card.now{box-shadow:inset 3px 0 0 #000}.block-card.now>.block-head{padding-left:14px}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint)){grid-template-columns:168px auto auto 1fr}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint))>.block-head{grid-row:1}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint))>:is(.block-foot,.block-note){grid-row:1;align-self:center;padding:0 0 0 20px}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint))>.block-foot{grid-column:2}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint))>.block-note{grid-column:3}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint))>:is(.task-empty,.task-list){display:none}
+.task-check,.sub-item input{border-radius:4px;accent-color:#000}
+.bar{height:4px}.note-text{border-radius:6px}
+.bottom-nav::before{color:#000;background-image:url(./icon.svg);filter:none}
+.button.soft{border:1px solid #000;background:#fff}.button.danger{border:1px solid #000;background:#fff}
+.toast{background:#000}.toast button{color:#fff}
+.status.overdue{background:#000;color:#fff}
+.panel.custom-day{background:var(--custom-soft);border:1px solid #cfcfd6;border-top:3px solid var(--custom);border-radius:12px;padding:20px}
+.panel.custom-day .block-card{border-bottom-color:#cfcfd6}.panel.custom-day .task-row{background:transparent}.panel.custom-day .block-card>.block-head{padding-left:14px}
+.day-chip.custom:not(.selected),.week-day-card.custom,.m-cell.custom,.legend.custom{background:var(--custom-soft);border-color:#c9c9d0}
+.pill.custom{background:var(--custom);color:#fff}
+.bulk-del,.bulk-del input,.danger-ico{color:#000;accent-color:#000}.bulk-del{background:#f2f2f2}
+html{min-width:0}
+@media(max-width:759px){
+.bottom-nav{padding:0 8px;justify-content:center}.bottom-nav::before{display:none}.nav-btn{padding:8px 10px}
+.app-shell{padding:16px 12px 40px}.page-head.nav-head{flex-direction:column;align-items:stretch}.nav-head .nav-tools{margin:0}
+.panel.custom-day{padding:14px 10px}
+.block-card,.block-card:has(.task-empty):not(:has(.note-text,.next-hint)){display:block}
+.block-card>.block-head{flex-direction:row;align-items:center;justify-content:space-between;border-right:0;padding:12px 0 4px}
+.task-list{padding:4px 10px}.block-note,.block-foot{padding:0 10px 10px}.next-hint{margin:0 0 6px;padding:8px 10px}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint))>:is(.block-foot,.block-note){padding:0 0 8px}
+.task-row{grid-template-columns:24px 24px minmax(0,1fr)}.task-row .task-actions{grid-column:3;flex-wrap:wrap}
+.modal{padding:20px 16px}
+}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -734,6 +781,8 @@
         }));
       }
       merged.exceptions=source.exceptions && typeof source.exceptions==='object' && !Array.isArray(source.exceptions) ? source.exceptions : {};
+      const okTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v));
+      merged.exceptions=Object.fromEntries(Object.entries(merged.exceptions).filter(([,v])=>v&&Array.isArray(v.blocks)).map(([k,v])=>[k,{...v,blocks:v.blocks.filter(b=>b&&okTime(b.start)&&okTime(b.end)).map(b=>({...b,tasks:Array.isArray(b.tasks)?b.tasks.filter(Boolean):[]}))}]));
       merged.completions=source.completions && typeof source.completions==='object' && !Array.isArray(source.completions) ? source.completions : {};
       merged.important=Array.isArray(source.important) ? source.important : base.important;
       merged.important=merged.important.filter(x=>x && typeof x==='object' && String(x.title||'').trim()).map(x=>({
@@ -824,6 +873,8 @@
       if (el) el.innerHTML = `<span class="save-dot"></span>${escapeHtml(text)}`;
     }
     function checkpoint(message='Đã cập nhật') {
+      Object.values(state.templates).forEach(l=>l.sort(byStart));
+      Object.values(state.exceptions).forEach(x=>x?.blocks?.sort(byStart));
       undoSnapshot = lastSavedState ? JSON.parse(JSON.stringify(lastSavedState)) : JSON.parse(JSON.stringify(state));
       lastSavedState = JSON.parse(JSON.stringify(state));
       persist();
@@ -847,11 +898,13 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'),10000);
     }
 
+    function byStart(a,b) { return minutesOf(a.start)-minutesOf(b.start); }
+    function cleanDuration(v) { const n=Number(v); return n>0 ? String(Math.min(n,24)) : ''; }
     function getBlocks(date) {
       const d = parseDate(date);
       const override = state.exceptions[date];
       const source = override ? override.blocks : state.templates[d.getDay()];
-      return JSON.parse(JSON.stringify(source || []));
+      return JSON.parse(JSON.stringify(source || [])).sort(byStart);
     }
     function setDayBlocks(date, blocks) {
       state.exceptions[date] = {blocks};
@@ -869,7 +922,7 @@
       const [sh,sm] = start.split(':').map(Number), [eh,em] = end.split(':').map(Number);
       let mins = (eh*60+em)-(sh*60+sm);
       if (mins<=0) mins += 1440;
-      return (mins/60).toFixed(1).replace(/\.0$/,'');
+      return String(Math.round(mins/60*100)/100);
     }
     function minutesOf(time) { const [h,m]=time.split(':').map(Number); return h*60+m; }
     function plannedHours(tasks) { return (tasks||[]).reduce((sum,t)=>sum+(Number(t.duration)||0),0); }
@@ -1173,7 +1226,7 @@
             return `<li class="task-row" data-task-row data-block-id="${b.id}" data-task-id="${t.id}">
               <input class="task-check" type="checkbox" ${done?'checked':''} data-action="toggle-task" data-task-id="${t.id}" aria-label="Đánh dấu hoàn thành">
               <button type="button" class="task-drag-handle" data-task-drag aria-label="Giữ và kéo để đổi thứ tự" title="Giữ và kéo để đổi thứ tự"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></button>
-              <span class="task-label ${done?'completed':''}">${escapeHtml(t.title)}${(()=>{const r=t.weeklyRuleId&&(state.weeklyRules||[]).find(x=>x.id===t.weeklyRuleId);return r&&(r.start!==b.start||r.end!==b.end)?`<span class="task-time">${escapeHtml(r.start)}–${escapeHtml(r.end)}</span>`:'';})()}</span>
+              <span class="task-label ${done?'completed':''}"><span class="tt">${escapeHtml(t.title)}</span>${(()=>{const r=t.weeklyRuleId&&(state.weeklyRules||[]).find(x=>x.id===t.weeklyRuleId);return r&&(r.start!==b.start||r.end!==b.end)?`<span class="task-time">${escapeHtml(r.start)}–${escapeHtml(r.end)}</span>`:'';})()}</span>
               <span class="task-actions"><span class="task-duration">${t.duration?escapeHtml(t.duration)+' giờ':''}</span>
                 <button type="button" class="task-order-btn" data-action="move-task" data-direction="up" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển lên trước" title="Chuyển lên trước" ${taskIndex===0?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
                 <button type="button" class="task-order-btn" data-action="move-task" data-direction="down" data-block-id="${b.id}" data-task-id="${t.id}" aria-label="Chuyển xuống sau" title="Chuyển xuống sau" ${taskIndex===tasks.length-1?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
@@ -1424,7 +1477,7 @@
         const update=scope=>{
           const blocks=isTemplate?state.templates[selectedTemplateDay]:getBlocks(selectedDate);
           const targetBlock=blocks.find(x=>x.id===blockId); if(!targetBlock) return;
-          const taskObj=targetBlock.tasks.find(x=>x.id===taskId); if(taskObj){taskObj.title=title;taskObj.duration=String(fd.get('duration')||'');if(isTemplate||scope==='template')delete taskObj.weeklyRuleId;}
+          const taskObj=targetBlock.tasks.find(x=>x.id===taskId); if(taskObj){taskObj.title=title;taskObj.duration=cleanDuration(fd.get('duration'));if(isTemplate||scope==='template')delete taskObj.weeklyRuleId;}
           if(!isTemplate) saveBlocksForScope(scope,blocks);
           checkpoint('Đã cập nhật công việc');render();
         };
@@ -1447,7 +1500,7 @@
       openModal('Thêm công việc',form,`<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveTask">Thêm</button>`);
       $('#saveTask').addEventListener('click',()=>{
         const fd=new FormData($('#taskForm'));const title=String(fd.get('title')||'').trim();if(!title)return showToast('Hãy nhập tên công việc.',false);
-        const t=task(title,String(fd.get('duration')||''));
+        const t=task(title,cleanDuration(fd.get('duration')));
         const add=scope=>{
           const blocks=isTemplate?state.templates[selectedTemplateDay]:getBlocks(selectedDate);const b=blocks.find(x=>x.id===blockId);if(b)b.tasks.push(t);
           if(!isTemplate)saveBlocksForScope(scope,blocks);
@@ -1626,7 +1679,7 @@
           imported=JSON.parse(reader.result);
           validateBackupData(imported);
         } catch(e) {
-          showToast(e.message || 'Không thể đọc file JSON này.',false);
+          showToast(e instanceof SyntaxError ? 'File này không phải JSON hợp lệ.' : e.message,false);
           return;
         }
         confirmModal('Khôi phục dữ liệu',`File hợp lệ. Dữ liệu hiện tại sẽ được sao lưu an toàn trước khi thay thế. Bạn có muốn tiếp tục không?`,'Khôi phục',async()=>{
@@ -1902,6 +1955,27 @@
     });
     (function(){const sync=()=>document.querySelectorAll('.weekday-pick').forEach(l=>{const i=l.querySelector('input');l.classList.toggle('on',!!(i&&i.checked));});
       document.addEventListener('change',sync);new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();})();
+    // Đồng bộ giữa các tab: tab khác vừa lưu thì tải lại, tránh ghi đè lẫn nhau.
+    window.addEventListener('storage',e=>{
+      if(e.key!=='thoi-gian-bieu-fallback'||!e.newValue||!state) return;
+      try { state=normalizeState(JSON.parse(e.newValue)); } catch(err) { return; }
+      lastSavedState=JSON.parse(JSON.stringify(state)); undoSnapshot=null;
+      $('#undoButton').classList.add('hidden'); render();
+    });
+    // Tự cập nhật nhãn "Bây giờ" và chuyển ngày khi qua nửa đêm.
+    function nowSignature() {
+      const n=new Date(),m=n.getHours()*60+n.getMinutes();
+      return todayKey()+getBlocks(todayKey()).filter(b=>{const a=minutesOf(b.start),z=minutesOf(b.end);return z>a?(m>=a&&m<z):m>=a;}).map(b=>b.id).join();
+    }
+    let seenDay=todayKey(), seenNow='';
+    function refreshClock() {
+      if(!state||activeTaskDrag||$('#modalBackdrop').classList.contains('show')) return;
+      const sig=nowSignature(); if(sig===seenNow) return;
+      if(seenDay!==todayKey()) { if(selectedDate===seenDay) selectedDate=todayKey(); seenDay=todayKey(); }
+      seenNow=sig; render();
+    }
+    setInterval(refreshClock,30000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshClock();});
     async function boot() {
       state=await loadState();
       if (pendingBlankSetupBackup) {
