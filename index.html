@@ -505,6 +505,10 @@ html{min-width:0}
 .me-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.me-flag{font-weight:800;margin:4px 0}.day-chip.me-day{box-shadow:inset 0 -4px 0 #000}.day-chip.me-day.selected{box-shadow:inset 0 -4px 0 #fff}.me-mark{font-weight:800}
 @media(max-width:999px){.me-grid{grid-template-columns:1fr}}
 @media(max-width:759px){.nav-btn{padding:8px 6px;font-size:13px}.bottom-nav{gap:0}}
+:root{--z:1}
+@media(min-width:1200px){:root{--z:1.25}html{zoom:1.25}}
+body,.app-shell{min-height:calc(100vh / var(--z))}
+.modal{max-height:min(calc(88vh / var(--z)),800px)}
 </style>
 </head>
 <body>
@@ -1491,9 +1495,18 @@ html{min-width:0}
       checkpoint('Đã cập nhật'); render();
     });
     setInterval(()=>$$('[data-cd]').forEach(el=>{const n=el.dataset.cd,c=countdown(Number(n)),tr=$(`[data-track="${n}"]`);el.textContent=c.text;tr.style.setProperty('--p',c.pct+'%');tr.classList.toggle('live',c.live);}),1000);
+    let modalStart='';
+    const formState = () => JSON.stringify($$('#modalContent input, #modalContent textarea, #modalContent select').map(f=>f.type==='checkbox'||f.type==='radio'?f.checked:f.value));
+    const modalDirty = () => $('#modalBackdrop').classList.contains('show') && formState()!==modalStart;
+    function dismissModal() {
+      if(!$('#modalBackdrop').classList.contains('show')) return;
+      if(modalDirty() && !confirm('Bạn có thay đổi chưa lưu. Đóng và bỏ thay đổi?')) return;
+      closeModal();
+    }
     function openModal(title,body,actions='') {
-      $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="close-modal" aria-label="Đóng">×</button></div>${body}${actions?`<div class="modal-actions">${actions}</div>`:''}`;
+      $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="dismiss-modal" aria-label="Đóng">×</button></div>${body}${actions?`<div class="modal-actions">${actions}</div>`:''}`;
       $('#modalBackdrop').classList.add('show');
+      modalStart=formState();
       const first=$('input,select,textarea,button', $('#modalContent'));
       if(first) setTimeout(()=>first.focus(),30);
     }
@@ -1861,15 +1874,15 @@ html{min-width:0}
     function openCalendar(btn) {
       if($('#calPop')) return closeCalendar();
       const pop=document.createElement('div'); pop.id='calPop'; document.body.append(pop);
-      const r=btn.getBoundingClientRect();
+      const r=btn.getBoundingClientRect(), z=Number(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;
       let [y,m]=selectedDate.split('-').map(Number);
       const draw=()=>{
         const off=(new Date(y,m-1,1,12).getDay()+6)%7, n=new Date(y,m,0).getDate();
         let cells='<i></i>'.repeat(off);
         for(let d=1;d<=n;d++){const k=`${y}-${pad(m)}-${pad(d)}`;cells+=`<button data-k="${k}" class="${k===todayKey()?'t':''} ${k===selectedDate?'s':''}">${d}</button>`;}
         pop.innerHTML=`<div class="cal-head"><button data-m="-1" aria-label="Tháng trước">‹</button><strong>Tháng ${m}/${y}</strong><button data-m="1" aria-label="Tháng sau">›</button></div><div class="cal-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join('')}${cells}</div><button class="cal-today" data-k="${todayKey()}">Hôm nay</button>`;
-        pop.style.top=r.bottom+6+'px';
-        pop.style.left=Math.max(8,Math.min(r.left+r.width/2-154,innerWidth-316))+'px';
+        pop.style.top=r.bottom/z+6+'px';
+        pop.style.left=Math.max(8,Math.min((r.left+r.width/2)/z-154,innerWidth/z-316))+'px';
       };
       pop.onclick=e=>{
         const t=e.target.closest('button'); if(!t) return;
@@ -1940,6 +1953,7 @@ html{min-width:0}
         case 'restore-templates':confirmModal('Làm trống toàn bộ thiết lập','Tất cả công việc trong khung giờ, công việc lặp, việc quan trọng, lịch riêng và dấu hoàn thành sẽ bị xóa khỏi không gian làm việc hiện tại. Các mốc giờ 05:30–07:30, 07:30–08:30… vẫn được giữ dưới dạng khung trống. Ứng dụng sẽ sao lưu dữ liệu hiện tại trước khi làm trống.','Làm trống',async()=>{const previous=JSON.parse(JSON.stringify(state));const backupSaved=await saveSafetyCopy('pre-manual-blank-reset',previous);if(!backupSaved){showToast('Không tạo được bản sao lưu. Dữ liệu hiện tại chưa bị thay đổi.',false);return;}undoSnapshot=previous;state=initialState();lastSavedState=JSON.parse(JSON.stringify(previous));checkpoint('Đã làm trống. Lịch cũ đã được sao lưu trên thiết bị.');state.history=[];lastSavedState=JSON.parse(JSON.stringify(state));persist();render();},true);break;
         case 'reset-exception':resetDayModal();break;
         case 'close-modal':closeModal();break;
+        case 'dismiss-modal':dismissModal();break;
       }
     }
 
@@ -1996,8 +2010,9 @@ html{min-width:0}
       if(t.id==='importFile' && t.files?.[0]) importData(t.files[0]);
     });
     $('#undoButton').addEventListener('click',undo);
-    $('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+    
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!e.repeat)dismissModal();});
+    window.addEventListener('beforeunload',e=>{if(modalDirty()){e.preventDefault();e.returnValue='';}});
 
     // ===== v2.2: ngày riêng, Bây giờ, tiến độ, thống kê tuần, ghi chú, xem tháng =====
     let monthCursor=null;
