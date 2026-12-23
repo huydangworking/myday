@@ -478,6 +478,20 @@ html{min-width:0}
 #calPop button:hover{background:#f0f0f0}
 #calPop button.t{box-shadow:inset 0 0 0 1.5px #000;font-weight:700}
 #calPop button.s{background:#000;color:#fff}
+.panel h2{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.panel>.panel-head{border-bottom:1px solid var(--line-strong);padding-bottom:12px;margin-bottom:14px}
+.rule-list{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
+.month-grid .m-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;min-height:108px;aspect-ratio:auto;padding:6px;text-align:left;overflow:hidden;min-width:0;background:#fff;color:#000;border:1px solid var(--line)}
+.month-grid .m-cell.custom{background:var(--custom-soft);border-color:#c9c9d0}
+.month-grid .m-cell.selected{border:2px solid #000;background:#fff}.month-grid .m-cell.selected.custom{background:var(--custom-soft)}
+.m-top{display:flex;align-items:center;gap:6px}.m-d,.k-now{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;font-weight:700}
+.m-cell.today .m-d,.k-now{background:#000;color:#fff;text-decoration:none}.m-now{font-size:12px;font-weight:700}
+.m-ok,.k-ok{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#000;color:#fff;font-size:13px}.m-ok{margin-left:auto}
+.m-tag{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m-tag.imp{font-weight:700}.m-tag.own{color:var(--custom)}
+.month-grid .m-s{margin-top:auto;font-size:12px;color:var(--muted)}
+.m-legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:16px;font-size:13px}.m-legend>span{display:flex;align-items:center;gap:7px}
+.m-legend .k-sel{width:18px;height:18px;border:2px solid #000;border-radius:4px}.m-legend .k-own{display:inline-grid;place-items:center;width:22px;height:20px;border-radius:4px;background:var(--custom-soft);color:var(--custom)}
+@media(max-width:759px){.month-grid .m-cell{min-height:72px;padding:3px}.m-cell .tx,.month-grid .m-s{display:none}.m-d{min-width:20px;height:20px}.m-ok{width:16px;height:16px}}
 </style>
 </head>
 <body>
@@ -862,7 +876,7 @@ html{min-width:0}
       }
       if (data.important.length>1000) throw new Error('Danh sách việc quan trọng quá lớn.');
       for (const item of data.important) if (!item || typeof item!=='object' || typeof item.title!=='string' || !item.title.trim()) throw new Error('Có công việc quan trọng không hợp lệ.');
-      if (data.weeklyRules!==undefined && !Array.isArray(data.weeklyRules)) throw new Error('Danh sách công việc lặp theo thứ không hợp lệ.');
+      if (data.weeklyRules!==undefined && !Array.isArray(data.weeklyRules)) throw new Error('Danh sách công việc lặp lại không hợp lệ.');
       if (data.exceptions!==undefined && (!data.exceptions || typeof data.exceptions!=='object' || Array.isArray(data.exceptions))) throw new Error('Lịch ngoại lệ không hợp lệ.');
       if (data.completions!==undefined && (!data.completions || typeof data.completions!=='object' || Array.isArray(data.completions))) throw new Error('Dữ liệu đánh dấu hoàn thành không hợp lệ.');
       return true;
@@ -1324,7 +1338,7 @@ html{min-width:0}
       const days=[1,2,3,4,5,6,0];
       const templates=state.templates[selectedTemplateDay]||[];
       const rules=(state.weeklyRules||[]).slice().sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title));
-      const ruleRows=rules.length?rules.map(rule=>`<div class="settings-row"><div style="min-width:0"><strong>${escapeHtml(rule.title)}</strong><p>${(rule.weekdays||[]).map(d=>SHORT_DAYS[d]).join(' · ')} · ${escapeHtml(rule.start)}–${escapeHtml(rule.end)}${rule.duration?' · '+escapeHtml(rule.duration)+' giờ':''}</p></div><div class="item-right"><button class="small-btn" data-action="edit-weekly-rule" data-rule-id="${rule.id}">Sửa</button><button class="round-action" data-action="delete-weekly-rule" data-rule-id="${rule.id}" aria-label="Xóa quy tắc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`).join(''):`<div class="empty">Chưa có công việc lặp theo thứ.</div>`;
+      const ruleRows=rules.length?rules.map(rule=>`<div class="settings-row"><div style="min-width:0"><strong>${escapeHtml(rule.title)}</strong><p>${(rule.weekdays||[]).map(d=>SHORT_DAYS[d]).join(' · ')} · ${escapeHtml(rule.start)}–${escapeHtml(rule.end)}${rule.duration?' · '+escapeHtml(rule.duration)+' giờ':''}</p>${rule.checklist?.length?`<ul class="rule-list">${rule.checklist.map(x=>`<li>${escapeHtml(x.text)}</li>`).join('')}</ul>`:''}</div><div class="item-right"><button class="small-btn" data-action="edit-weekly-rule" data-rule-id="${rule.id}">Sửa</button><button class="round-action" data-action="delete-weekly-rule" data-rule-id="${rule.id}" aria-label="Xóa quy tắc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`).join(''):`<div class="empty">Chưa có công việc lặp lại.</div>`;
       return `<div class="page-head"><div><div class="eyebrow">TÙY CHỈNH ỨNG DỤNG</div><h1>Cài đặt</h1></div></div>
         <section class="panel"><div class="panel-head"><div><h2>Lịch mặc định</h2><div class="panel-kicker">Quản lý lịch của nhiều ngày tại một nơi</div></div></div>
           <div class="weekday-picks" style="margin-bottom:10px">${days.map(d=>`<button class="small-btn ${selectedTemplateDay===d?'button soft':''}" data-action="select-template-day" data-day="${d}">${SHORT_DAYS[d]}</button>`).join('')}</div>
@@ -1340,10 +1354,10 @@ html{min-width:0}
           </div>
           <div style="margin-top:12px"><button class="button" data-action="add-template-block">+ Thêm khung giờ cho ${DAY_NAMES[selectedTemplateDay]}</button></div>
         </section>
-        <section class="panel"><div class="panel-head"><div><h2>Công việc lặp theo thứ</h2><div class="panel-kicker">Chọn nhiều ngày một lần, không phải sửa từng ngày</div></div></div>
+        <section class="panel"><div class="panel-head"><div><h2>Công việc lặp lại</h2><div class="panel-kicker">Chọn nhiều ngày một lần, không phải sửa từng ngày</div></div></div>
           <p class="section-note">Ví dụ: đổi một công việc từ Thứ 3, 5, 7 sang Thứ 2, 4, 6 chỉ cần sửa một quy tắc tại đây. Thay đổi áp dụng cho lịch mặc định, không ghi đè lịch riêng của một ngày.</p>
           ${ruleRows}
-          <div style="margin-top:12px"><button class="button primary" data-action="add-weekly-rule">+ Thêm công việc lặp</button></div>
+          <div style="margin-top:12px"><button class="button primary" data-action="add-weekly-rule">+ Thêm công việc lặp lại</button></div>
         </section>
         <section class="panel"><div class="panel-head"><div><h2>Dữ liệu</h2><div class="panel-kicker">Dữ liệu được lưu trên thiết bị này</div></div></div>
           <div class="settings-row"><div><strong>Sao lưu dữ liệu</strong><p>Tải xuống một file JSON chứa lịch và công việc.</p></div><button class="button soft" data-action="export">Xuất file</button></div>
@@ -1495,7 +1509,7 @@ html{min-width:0}
     function editTask(blockId,taskId,isTemplate=false) {
       const target=getEditTarget(blockId,isTemplate); if(!target.block) return;
       const t=target.block.tasks.find(x=>x.id===taskId); if(!t) return;
-      const groupedHint=t.weeklyRuleId?`<div class="field"><label>Quy tắc lặp</label><span class="field-hint">Công việc này thuộc nhóm lặp nhiều ngày. Để đổi tên hoặc các thứ áp dụng cùng lúc, vào Cài đặt → Công việc lặp theo thứ. Khi sửa trực tiếp một lịch mặc định, công việc sẽ được tách riêng khỏi nhóm ở thứ đó.</span></div>`:'';
+      const groupedHint=t.weeklyRuleId?`<div class="field"><label>Quy tắc lặp</label><span class="field-hint">Công việc này thuộc nhóm lặp nhiều ngày. Để đổi tên hoặc các thứ áp dụng cùng lúc, vào Cài đặt → Công việc lặp lại. Khi sửa trực tiếp một lịch mặc định, công việc sẽ được tách riêng khỏi nhóm ở thứ đó.</span></div>`:'';
       const form=`<form id="taskForm" class="form-grid"><div class="field"><label>Tên công việc</label><textarea name="title" required>${escapeHtml(t.title)}</textarea></div>${groupedHint}<div class="field"><label>Thời lượng dự kiến (giờ, không bắt buộc)</label><input name="duration" type="number" min="0" max="24" step="0.25" value="${escapeHtml(t.duration||'')}"><span class="field-hint">Ví dụ: 0.5 là 30 phút, 1 là 1 giờ.</span></div></form>`;
       openModal('Sửa công việc',form,`<button class="button danger" id="deleteTask">Xóa</button><button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveTask">Lưu</button>`);
       $('#saveTask').addEventListener('click',()=>{
@@ -1604,7 +1618,7 @@ html{min-width:0}
         <div class="field"><label>Checklist (mỗi dòng một mục, không bắt buộc)</label><textarea name="checklist" rows="4" placeholder="Sữa rửa mặt">${escapeHtml((current.checklist||[]).map(x=>x.text).join('\n'))}</textarea></div>
         <div class="field"><label>Thời lượng dự kiến (giờ, không bắt buộc)</label><input name="duration" type="number" min="0" max="24" step="0.25" value="${escapeHtml(current.duration||'')}"></div>
       </form>`;
-      openModal(isEdit?'Sửa công việc lặp theo thứ':'Thêm công việc lặp theo thứ',form,`${isEdit?'<button class="button danger" id="deleteWeeklyRuleFromForm">Xóa quy tắc</button>':''}<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveWeeklyRule">Lưu</button>`);
+      openModal(isEdit?'Sửa công việc lặp lại':'Thêm công việc lặp lại',form,`${isEdit?'<button class="button danger" id="deleteWeeklyRuleFromForm">Xóa quy tắc</button>':''}<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="saveWeeklyRule">Lưu</button>`);
       $('#saveWeeklyRule').addEventListener('click',()=>{
         const fd=new FormData($('#weeklyRuleForm'));
         const title=String(fd.get('title')||'').trim();
@@ -1888,6 +1902,17 @@ html{min-width:0}
       $('#noteCancel').onclick=closeModal;
       $('#noteSave').onclick=()=>{const v=$('#noteText').value.trim();state.notes=state.notes||{};if(v)state.notes[key]=v;else delete state.notes[key];checkpoint('Đã lưu ghi chú');closeModal();render();};
     }
+    function importantOn(k) {
+      const d=parseDate(k), last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+      return (state.important||[]).filter(x=>{
+        if(x.archived) return false;
+        if((x.history||[]).includes(k)) return true;
+        const due=nextDue(x); if(x.completed||!due||k<due) return false;
+        if(x.kind==='weekly') return (x.weekdays||[]).includes(d.getDay());
+        if(x.kind==='monthly') return d.getDate()===Math.min(Number(x.monthDay),last);
+        return k===due;
+      });
+    }
     function renderMonth(){
       if(!monthCursor)monthCursor=selectedDate.slice(0,7);
       const [y,m]=monthCursor.split('-').map(Number),first=new Date(y,m-1,1,12),firstKey=dateKey(first),days=new Date(y,m,0).getDate();
@@ -1898,11 +1923,15 @@ html{min-width:0}
       let tp=0,td=0;
       for(let i=1;i<=days;i++){
         const k=`${y}-${pad(m)}-${pad(i)}`,s=dayStats(k);tp+=s.ph;td+=s.dh;
-        cells+=`<button class="m-cell ${k===todayKey()?'today':''} ${k===selectedDate?'selected':''}" data-action="select-date-page" data-date="${k}"><span class="m-d">${i}</span><span class="m-s">${s.tt?s.td+'/'+s.tt:''}</span></button>`;
+        const blocks=getBlocks(k), imp=importantOn(k), today=k===todayKey(), custom=!!state.exceptions[k], full=s.tt>0&&s.td===s.tt;
+        const note=!!(state.notes?.[k]||blocks.some(b=>state.notes?.[`${k}::${b.id}`]));
+        const info=[`${i}/${m}`,today&&'Hôm nay',custom&&'Lịch riêng',note&&'Có ghi chú',full&&'Đã xong hết việc',imp.length&&'Việc quan trọng: '+imp.map(x=>x.title).join(', ')].filter(Boolean).join(' · ');
+        const tag=(c,sym,text)=>`<span class="m-tag ${c}">${sym}<span class="tx">${text}</span></span>`;
+        cells+=`<button class="m-cell ${today?'today':''} ${k===selectedDate?'selected':''} ${custom?'custom':''} ${full?'full':''}" data-action="select-date-page" data-date="${k}" title="${escapeHtml(info)}" aria-label="${escapeHtml(info)}"><span class="m-top"><span class="m-d">${i}</span>${today?'<span class="m-now tx">Hôm nay</span>':''}${full?'<span class="m-ok">✓</span>':''}</span>${imp.length?tag('imp','★ ',escapeHtml(imp[0].title)+(imp.length>1?` +${imp.length-1}`:'')):''}${note?tag('','✎ ','Ghi chú'):''}${custom?tag('own','◆ ','Lịch riêng'):''}<span class="m-s">${s.tt?s.td+'/'+s.tt+' việc':''}</span></button>`;
       }
       return `<div class="page-head"><div><div class="eyebrow">LỊCH THEO THÁNG</div><h1>Tháng ${m}/${y}</h1></div><div class="date-tools"><button class="small-btn" data-xact="month-prev" aria-label="Tháng trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="small-btn" data-xact="month-next" aria-label="Tháng sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
       <div class="view-tabs"><button class="view-tab" data-action="switch-page" data-page="day">Ngày</button><button class="view-tab active" data-action="switch-page" data-page="month">Tháng</button></div>
-      <section class="panel"><div class="month-head">${head}</div><div class="month-grid">${cells}</div><div class="section-note" style="margin:12px 0 0"><span class="legend custom"></span> Ngày có lịch riêng · Số nhỏ là việc đã xong/tổng việc${tp?` · Đã làm ${formatHours(td)}/${formatHours(tp)} giờ`:''}</div></section>`;
+      <section class="panel"><div class="month-head">${head}</div><div class="month-grid">${cells}</div><div class="m-legend"><span><b class="k-now">${new Date().getDate()}</b>Hôm nay</span><span><b class="k-sel"></b>Đang chọn</span><span><b class="k-own">◆</b>Lịch riêng</span><span><b>✎</b>Có ghi chú</span><span><b class="k-ok">✓</b>Xong hết việc</span><span><b>★</b>Việc quan trọng</span>${tp?`<span>Đã làm ${formatHours(td)}/${formatHours(tp)} giờ</span>`:''}</div></section>`;
     }
     function placeTaskCopy(blocks, srcBlock, task) {
       let host=findContainingBlock(blocks,srcBlock.start,srcBlock.end);
