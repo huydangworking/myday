@@ -509,6 +509,7 @@ html{min-width:0}
 @media(min-width:1200px){:root{--z:1.25}html{zoom:1.25}}
 body,.app-shell{min-height:calc(100vh / var(--z))}
 .modal{max-height:min(calc(88vh / var(--z)),800px)}
+.block-head .next-hint{margin:0;padding:6px 8px;font-size:13px;overflow-wrap:anywhere;width:100%}
 </style>
 </head>
 <body>
@@ -1277,7 +1278,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       const blocks=getBlocks(date);
       if(!blocks.length) return `<div class="empty">Ngày này chưa có khung giờ nào. Bạn có thể thêm khung giờ mới.</div>`;
       const previousDate=addDays(date,-1);
-      const previousBlocks=getBlocks(previousDate);
+      const previousBlocks=date<todayKey() ? null : previousDate<todayKey() ? (state.templates[parseDate(previousDate).getDay()]||[]) : getBlocks(previousDate);
       const previousDow=DAY_NAMES[parseDate(previousDate).getDay()];
       return `${renderOverlapWarnings(blocks,previousBlocks,previousDow)}<div class="schedule-list">${blocks.sort((a,b)=>a.start.localeCompare(b.start)).map(b=>{
         const duration=blockHours(b.start,b.end);
@@ -2159,9 +2160,10 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
           if(z>a?(nm>=a&&nm<z):nm>=a){
             card.classList.add('now');
             const bt=card.querySelector('.block-time');if(bt)bt.insertAdjacentHTML('beforeend','<span class="now-badge">Bây giờ</span>');
-            const nx=(b.tasks||[]).filter(t=>visTask(t,d)).find(t=>!isTaskDone(d,t.id));
-            const hd=card.querySelector('.block-head');
-            if(hd)hd.insertAdjacentHTML('afterend',`<div class="next-hint">${nx?'Việc kế tiếp: <strong>'+escapeHtml(nx.title)+'</strong>':'Đã xong các việc trong khung này'}</div>`);
+            const shown=(b.tasks||[]).filter(t=>visTask(t,d));
+        const nx=shown.find(t=>!isTaskDone(d,t.id));
+            const hd=(b.tasks||[]).some(t=>visTask(t,d))&&card.querySelector('.block-head');
+            if(hd&&shown.length)hd.insertAdjacentHTML('beforeend',`<div class="next-hint">${nx?'Việc kế tiếp: <strong>'+escapeHtml(nx.title)+'</strong>':'Đã xong các việc trong khung này'}</div>`);
           }
         });
       }
