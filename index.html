@@ -492,6 +492,7 @@ html{min-width:0}
 .m-legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:16px;font-size:13px}.m-legend>span{display:flex;align-items:center;gap:7px}
 .m-legend .k-sel{width:18px;height:18px;border:2px solid #000;border-radius:4px}.m-legend .k-own{display:inline-grid;place-items:center;width:22px;height:20px;border-radius:4px;background:var(--custom-soft);color:var(--custom)}
 @media(max-width:759px){.month-grid .m-cell{min-height:72px;padding:3px}.m-cell .tx,.month-grid .m-s{display:none}.m-d{min-width:20px;height:20px}.m-ok{width:16px;height:16px}}
+.view-tabs{display:none!important}
 </style>
 </head>
 <body>
@@ -502,6 +503,7 @@ html{min-width:0}
   <nav class="bottom-nav" aria-label="Điều hướng chính">
     <div class="bottom-nav-inner">
       <button class="nav-btn active" data-page="day"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Ngày</span></button>
+      <button class="nav-btn " data-page="month"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Tháng</span></button>
       <button class="nav-btn" data-page="important"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>Quan trọng</span></button>
       <button class="nav-btn" data-page="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span>Cài đặt</span></button>
     </div>
@@ -1365,7 +1367,7 @@ html{min-width:0}
           <div class="settings-row"><div><strong>Làm trống thiết lập</strong><p>Xóa các công việc, quy tắc lặp, việc quan trọng và lịch riêng. Nên xuất file dự phòng trước.</p></div><button class="button danger" data-action="restore-templates">Làm trống</button></div>
           <div class="settings-row"><div><strong>Trạng thái lưu trữ</strong><p>Ứng dụng tự lưu sau mỗi lần chỉnh sửa.</p></div><span class="status done">Tự động lưu</span></div>
         </section>
-        <section class="panel"><div class="panel-head"><h2>Về ứng dụng</h2></div><div class="muted-box">Phiên bản 3.4<br>Ứng dụng web dành cho máy tính. Dữ liệu được lưu ngay trên trình duyệt này; hãy xuất file sao lưu định kỳ.</div></section>
+        
         <input type="file" id="importFile" accept="application/json,.json" class="hidden">`;
     }
 
