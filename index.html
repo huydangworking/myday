@@ -519,6 +519,30 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
 .view-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;max-height:55vh;overflow:auto}#noteText{min-height:260px;resize:vertical;line-height:1.6}
 .me-life{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;border-bottom:1px solid var(--line)}.me-life .me-item{flex:1;min-width:200px}.me-life>small{color:var(--muted)}
 .cp-block{display:flex;gap:8px;flex-wrap:wrap}.cp-block select{flex:1}
+.modal{display:flex;flex-direction:column;overflow:hidden;padding:0;border-radius:14px}
+.modal-head{flex:none;margin:0;padding:12px 16px 12px 20px;border-bottom:1px solid var(--line);align-items:center}
+.modal-body{flex:1;min-height:0;overflow:auto;padding:14px 20px}.modal-body .field{margin-bottom:12px}.modal-body .form-grid{gap:0 12px}.modal-body>p:first-child{margin-top:0}
+.modal-actions{flex:none;margin:0;padding:10px 20px;border-top:1px solid var(--line)}
+.modal-title{font-size:18px}.modal .icon-btn{width:34px;height:34px}.view-text{max-height:none;overflow:visible}.modal-body textarea[name="title"]{min-height:80px}
+.backup-bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;border:1.5px solid #000;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:16px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;font-weight:700}.tabs button.on{background:#000;color:#fff}
+.tabbed,.tabbed>*{display:block}.tabbed [hidden]{display:none!important}.tabbed{max-width:900px;margin-inline:auto}
+.month-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}@media(min-width:1300px){.month-wrap{grid-template-columns:minmax(0,1fr) 260px}}
+.agenda-row{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;color:#000}.agenda-row b{flex:none;font-size:13px}.agenda-row span{min-width:0;overflow-wrap:anywhere;font-size:13px}.agenda-row em{display:block;font-style:normal}
+.m-tag.me-mark,.m-tag.imp{align-self:flex-start;max-width:100%;border:1px solid var(--line-strong);border-radius:99px;padding:1px 8px;font-weight:600}
+.m-bar{display:block;height:4px;border-radius:9px;background:var(--surface-3)}.m-bar i{display:block;height:100%;background:#000;border-radius:9px}
+.find-btn{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;margin-right:8px;font-weight:700}
+@media(min-width:900px){#mainContent[data-page="day"] .page-head.nav-head{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:16px;margin:0 0 8px;padding:0}#mainContent[data-page="day"] .nav-head>div:first-child{width:auto;min-width:440px;display:flex;justify-content:flex-end;align-items:center;gap:12px}#mainContent[data-page="day"] .nav-head h1{font-size:22px;margin:0}#mainContent[data-page="day"] .head-meta{margin:0}}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint)){grid-template-columns:300px auto auto 1fr}
+.block-card:has(.task-empty):not(:has(.note-text,.next-hint))>.block-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-block:6px}
+.block-head button,.task-actions>:not(.task-duration){opacity:0}.block-card:hover .block-head button,.block-head:focus-within button,.task-row:hover .task-actions>*,.task-row:focus-within .task-actions>*{opacity:1}
+.reorder-hint{visibility:hidden}.block-card:hover .reorder-hint{visibility:visible}
+@media(hover:none){.block-head button,.task-actions>:not(.task-duration){opacity:1}}
+@media(max-width:759px){.block-card:has(.task-empty):not(:has(.note-text,.next-hint)){display:block}.find-btn{padding:6px 8px;margin-right:2px}}
+@media(min-width:760px){.block-card,.panel.custom-day .block-card{grid-template-columns:260px minmax(0,1fr)}.block-card:has(.task-empty):not(:has(.note-text,.next-hint)){grid-template-columns:260px auto auto 1fr}}
+.me-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.me-row>.me-item{flex:1;min-width:180px}
+.me-link{max-width:170px;border:1px solid var(--line);border-radius:99px;background:#fff;color:#000;padding:4px 8px;font-size:13px}
+.me-support{width:100%;margin:0 0 8px 30px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -528,6 +552,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
 
   <nav class="bottom-nav" aria-label="Điều hướng chính">
     <div class="bottom-nav-inner">
+<button class="find-btn" data-ux="find">Tìm</button>
 <button class="nav-btn" data-page="self">Bản thân</button>
       <button class="nav-btn active" data-page="day"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Ngày</span></button>
       <button class="nav-btn " data-page="month"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Tháng</span></button>
@@ -1419,6 +1444,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       enhance();
   selfMarks();
   syncMarks();
+  uiExtras();
       if($('#saveStatus')) showSaveStatus('Đã lưu');
     }
 
@@ -1457,19 +1483,19 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
     function checkRow(list,x,checked,extra='',off=false) { return `<label class="me-item"><input type="checkbox" data-self="${list}" data-id="${escapeHtml(x.id)}" ${checked?'checked':''} ${off?'disabled':''}><span>${escapeHtml(x.text)}</span><small>${extra}</small></label>`; }
     function habitRows(date) {
       const m=me(), on=m.start&&date>=m.start&&date<addMonthsKey(m.start,1)&&date<=todayKey();
-      return m.habits.map(h=>checkRow('habits',h,h.days?.[date],habitStats(h).streak?`chuỗi ${habitStats(h).streak} ngày`:'',!on)).join('')||'<p class="me-muted">Chưa có thói quen.</p>';
+      return m.habits.map(h=>linked('habits',h,checkRow('habits',h,h.days?.[date],habitNote(h),!on))).join('')||'<p class="me-muted">Chưa có thói quen.</p>';
     }
     function meCard(title,kind,body) { return `<section class="panel me-card"><div class="panel-head"><h2>${title}</h2><button class="link-btn" data-self-edit="${kind}">${kind==='life'?'+ Thêm':'Sửa'}</button></div>${body}${kind==='m1'?journalBlock('j1'):kind==='m3'?journalBlock('j3'):''}</section>`; }
     function renderSelf() {
       const m=me(), text=v=>v?`<p class="me-text">${escapeHtml(v)}</p>`:'<p class="me-muted">Bấm “Sửa” để mô tả.</p>';
       const started=m.start&&m.start<=todayKey(), rate=habitRate(), gr=goalRate();
-      const pace1=rate>=80?'Giữ nhịp tốt':rate>=50?'Cần đều hơn':'Đang đứt nhịp';
+      const pace1=rate>=80?'Đang rất đều':rate>=50?'Đang hình thành':'Thử làm bản nhỏ hơn';
       const pace3=started&&m.goals.length?(gr+10>=countdown(3).pct?'Đúng nhịp':'Đang chậm hơn thời gian'):'';
       return `<div class="page-head nav-head"><div><div class="eyebrow">${m.start?'Chu kỳ từ '+formatDate(m.start,true):'Chưa bắt đầu chu kỳ'}</div><h1>Hình ảnh bản thân</h1></div><div class="nav-tools"><button class="button" data-self-edit="start">Ngày bắt đầu</button><button class="button" data-arch="save">Lưu bản ghi</button>${started?'<button class="button" data-self-edit="close">Chu kỳ mới</button>':''}</div></div>
       ${meCard('Mục tiêu dài hạn','life',lifeRows())}
       <div class="me-grid">${meCard('Hiện tại','now',text(m.now))}
-      ${meCard('1 tháng tới','m1',text(m.m1)+runnerBar(1)+`<h3>Thói quen hôm nay</h3>${habitRows(todayKey())}${started&&m.habits.length?`<p class="me-muted">${m.start===todayKey()?`Hôm nay ${m.habits.filter(h=>h.days?.[m.start]).length}/${m.habits.length}`:`Đều đặn ${rate}% (đến hôm qua) · ${pace1}`}</p>`:''}`)}
-      ${meCard('3 tháng tới','m3',text(m.m3)+runnerBar(3)+`<h3>Mục tiêu ngắn hạn</h3>${m.goals.map(x=>checkRow('goals',x,x.done)).join('')||'<p class="me-muted">Chưa có mục tiêu.</p>'}${m.goals.length?`<p class="me-muted">Đạt ${gr}%${pace3?' · '+pace3:''}</p>`:''}`)}</div>
+      ${meCard('1 tháng tới','m1',text(m.m1)+runnerBar(1)+`<h3>Thói quen hôm nay</h3>${habitRows(todayKey())}${started&&m.habits.length?`<p class="me-muted">${cycleDays()<=7?'7 ngày đầu chỉ đếm, chưa nhận xét. Cứ làm đều nhé.':`Đều đặn ${rate}% (đến hôm qua) · ${pace1}`}</p>`:''}`)}
+      ${meCard('3 tháng tới','m3',text(m.m3)+runnerBar(3)+`<h3>Mục tiêu ngắn hạn</h3>${m.goals.map(x=>linked('goals',x,checkRow('goals',x,x.done))).join('')||'<p class="me-muted">Chưa có mục tiêu.</p>'}${m.goals.length?`<p class="me-muted">Đạt ${gr}%${pace3?' · '+pace3:''}</p>`:''}`)}</div>
       ${archiveList()}`;
     }
     function milestones(k) { const m=me(), a=m.start;
@@ -1478,7 +1504,9 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
     function selfMarks() {
       const m=me();
       if(currentPage==='month') $('.m-legend')?.insertAdjacentHTML('beforeend','<span><b>◎</b>Đặt mục tiêu dài hạn</span><span><b>◉</b>Đạt mục tiêu</span>');
-      if(currentPage==='month') $$('.m-cell[data-date]').forEach(c=>milestones(c.dataset.date).forEach(t=>{c.querySelector('.m-s').insertAdjacentHTML('beforebegin',`<span class="m-tag me-mark">${t[0]}<span class="tx">${escapeHtml(t.slice(1))}</span></span>`);c.title+=' · '+t.slice(2);}));
+      if(currentPage==='month') $$('.m-cell[data-date]').forEach(c=>{const l=milestones(c.dataset.date); if(!l.length) return;
+        const n=ch=>l.filter(t=>t[0]===ch).length, chips=[...l.filter(t=>'▶⚑'.includes(t[0])),n('◎')&&`◎ ${n('◎')} mục tiêu`,n('◉')&&`◉ Đạt ${n('◉')}`].filter(Boolean);
+        c.querySelector('.m-s').insertAdjacentHTML('beforebegin',chips.map(t=>`<span class="m-tag me-mark">${t[0]}<span class="tx">${escapeHtml(t.slice(1).replace(' Mốc',''))}</span></span>`).join('')); c.title+=' · '+l.join(' · ');});
       if(currentPage!=='day') return;
       $$('.day-chip[data-date]').forEach(c=>{const t=milestones(c.dataset.date);if(t.length){c.classList.add('me-day');c.title=t.join(', ');}});
       const marks=milestones(selectedDate), inMonth=m.start&&selectedDate>=m.start&&selectedDate<addMonthsKey(m.start,1);
@@ -1679,10 +1707,10 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
         habits:s.habits.map(h=>`${h.text} (${habitStats(h).done} ngày)`),tasks:s.goals.map(g=>`${g.done?'✓':'○'} ${g.text}`),life:s.life.map(g=>`${g.done?'✓':'○'} ${g.text}`)};
     }
     function archiveList() {
-      const a=me().archive; return a.length?`<section class="panel"><div class="panel-head"><h2>Kho lưu trữ</h2></div>${a.map((x,i)=>`<div class="me-item"><span>Lưu ngày ${formatDate(x.savedAt||x.end,true)}${x.start?` · chu kỳ từ ${formatDate(x.start,true)}`:''}</span><small><button class="link-btn" data-arch="${i}">Đọc lại</button></small></div>`).reverse().join('')}</section>`:'';
+      const a=me().archive; return a.length?`<section class="panel"><div class="panel-head"><h2>Kho lưu trữ</h2></div>${a.map((x,i)=>`<div class="me-item"><span>Lưu ngày ${formatDate(x.savedAt||x.end,true)}${x.start?` · chu kỳ từ ${formatDate(x.start,true)}`:''}</span><small><button class="link-btn" data-arch="${i}">Đọc lại</button><button class="link-btn" data-ux="rec-edit" data-i="${i}">Sửa</button><button class="link-btn" data-ux="rec-del" data-i="${i}">Xóa</button></small></div>`).reverse().join('')}</section>`:'';
     }
     function lifeRows() {
-      return me().life.map(x=>`<div class="me-life">${checkRow('life',x,x.done)}<small>${x.created?'Đặt '+formatDate(x.created,true):'Chưa ghi ngày đặt'}${x.done?' · Đạt '+formatDate(x.done,true):''}</small><button class="link-btn" data-life="${escapeHtml(x.id)}">Sửa</button></div>`).join('')||'<p class="me-muted">Những điều bạn muốn đạt được trong đời.</p>';
+      return me().life.map(x=>`<div class="me-life">${checkRow('life',x,x.done)}<small>${x.created?'Đặt '+formatDate(x.created,true):'Chưa ghi ngày đặt'}${x.done?' · Đạt '+formatDate(x.done,true):''}</small><button class="link-btn" data-life="${escapeHtml(x.id)}">Sửa</button>${support(x)}</div>`).join('')||'<p class="me-muted">Những điều bạn muốn đạt được trong đời.</p>';
     }
     function viewText(title,text,onEdit) {
       openModal(title,`<div class="view-text">${escapeHtml(text)}</div>`,`<button class="button" data-action="close-modal">Đóng</button>${onEdit?'<button class="button primary" id="viewEdit">Sửa</button>':''}`);
@@ -1717,13 +1745,103 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
         viewText(note.dataset.view||(key?'Ghi chú':'Mô tả'),note.textContent,key?()=>editNote(key):note.dataset.view?null:edit?()=>edit.click():null);
       }
     });
+    let lastPage='', setTab=0;
+    const backupAge = () => { const k=localStorage.getItem('myday-backup'); return k?daysBetween(k,todayKey()):null; };
+    function uiExtras() {
+      const main=$('#mainContent'), page=currentPage; main.dataset.page=page;
+      const age=backupAge();
+      if((age===null||age>=7)&&localStorage.getItem('myday-snooze')!==todayKey()) main.insertAdjacentHTML('afterbegin',`<div class="backup-bar" role="status"><span>${age===null?'Dữ liệu chưa được sao lưu.':`Đã ${age} ngày chưa sao lưu.`}</span><button class="button primary" data-action="export">Xuất file</button><button class="button" data-ux="snooze">Để mai</button></div>`);
+      if(page==='settings') {
+        const panels=$$('section.panel',main); if(panels.length>=3) {
+          let box=panels[0].parentElement; while(!panels.every(p=>box.contains(p))) box=box.parentElement;
+          box.classList.add('tabbed'); panels.forEach((p,i)=>p.hidden=i!==setTab);
+          box.insertAdjacentHTML('beforebegin',`<div class="tabs">${['Lịch mặc định','Công việc lặp lại','Dữ liệu'].map((n,i)=>`<button class="${i===setTab?'on':''}" data-ux="tab" data-i="${i}">${n}</button>`).join('')}</div>`);
+          panels[2].insertAdjacentHTML('beforeend',`<p class="me-muted">Sao lưu gần nhất: ${age===null?'chưa có':formatDate(localStorage.getItem('myday-backup'),true)}</p>`);
+        }
+      }
+      if(page==='month') {
+        $('[data-xact="month-next"]')?.insertAdjacentHTML('beforebegin','<button class="small-btn" data-ux="mtoday">Hôm nay</button>');
+        const grid=$('.month-grid',main), panel=grid?.closest('section');
+        if(panel) {
+          const rows=$$('.m-cell[data-date]',grid).map(c=>{const k=c.dataset.date, items=[...milestones(k),...importantOn(k).map(x=>'★ '+x.title)];return items.length?`<button class="agenda-row" data-action="select-date-page" data-date="${k}"><b>${formatDate(k)}</b><span>${items.map(t=>`<em>${escapeHtml(t)}</em>`).join('')}</span></button>`:'';}).join('');
+          const wrap=document.createElement('div'); wrap.className='month-wrap'; panel.before(wrap); wrap.append(panel);
+          wrap.insertAdjacentHTML('beforeend',`<aside class="panel agenda"><div class="panel-head"><h2>Điểm nhấn trong tháng</h2></div>${rows||'<p class="me-muted">Chưa có mốc nào.</p>'}</aside>`);
+        }
+      }
+      if(page==='day') {
+        const sunday=parseDate(todayKey()).getDay()===0;
+        $('.col-side',main)?.insertAdjacentHTML('beforeend',`<button class="button ${sunday?'primary':''}" style="order:98" data-ux="review">Tổng kết tuần</button>`);
+        if(lastPage!=='day'&&selectedDate===todayKey()) setTimeout(()=>$('.block-card.now')?.scrollIntoView({block:'nearest'}),50);
+      }
+      lastPage=page;
+    }
+    function weekReview() {
+      const start=getWeekStart(selectedDate), missed={}; let total=0, done=0;
+      for(let i=0;i<7;i++){const d=addDays(start,i); if(d>todayKey()) break;
+        getBlocks(d).flatMap(b=>b.tasks||[]).filter(t=>visTask(t,d)).forEach(t=>{total++; if(isTaskDone(d,t.id)) done++; else missed[t.title]=(missed[t.title]||0)+1;});}
+      const habits=me().habits.map(h=>`${h.text}: ${Object.keys(h.days||{}).filter(k=>k>=start&&k<=addDays(start,6)).length} ngày`);
+      const top=Object.entries(missed).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>`${t} (${n} lần)`);
+      openModal(`Tuần từ ${formatDate(start,true)}`,`<p><strong>Hoàn thành ${done}/${total} việc</strong></p><p>Thói quen: ${escapeHtml(habits.join(' · ')||'chưa có')}</p><p>Hay bị bỏ: ${escapeHtml(top.join(' · ')||'không có')}</p><div class="field"><label>Tuần sau mình sẽ đổi điều gì?</label><textarea id="rvText" rows="4">${escapeHtml(state.reviews?.[start]||'')}</textarea></div>`,'<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="rvSave">Lưu</button>');
+      $('#rvSave').onclick=()=>{(state.reviews ||= {})[start]=$('#rvText').value.trim();closeModal();checkpoint('Đã lưu tổng kết');render();};
+    }
+    function findAll(q) {
+      const out=[], add=(text,where,date)=>{if(text&&String(text).toLowerCase().includes(q)&&!out.some(x=>x.text===text&&x.where===where))out.push({text,where,date});};
+      for(const [k,v] of Object.entries(state.notes||{})) add(v,'Ghi chú '+formatDate(k.slice(0,10),true),k.slice(0,10));
+      Object.values(state.templates||{}).forEach(l=>(l||[]).forEach(b=>(b.tasks||[]).forEach(t=>add(t.title,'Lịch mặc định'))));
+      for(const [d,x] of Object.entries(state.exceptions||{})) (x.blocks||[]).forEach(b=>(b.tasks||[]).forEach(t=>add(t.title,'Công việc '+formatDate(d,true),d)));
+      const m=me(); m.life.forEach(g=>add(g.text,'Mục tiêu dài hạn'));
+      [m,...m.archive].forEach(r=>['j1','j3'].forEach(j=>add(jText(r[j]),'Nhật ký')));
+      (state.important||[]).forEach(x=>add([x.title,x.description].filter(Boolean).join(' · '),'Việc quan trọng'));
+      for(const [w,v] of Object.entries(state.reviews||{})) add(v,'Tổng kết tuần '+formatDate(w,true),w);
+      return out.slice(0,40);
+    }
+    function searchModal() {
+      openModal('Tìm kiếm','<div class="field"><input id="findQ" type="search" placeholder="Công việc, ghi chú, nhật ký, mục tiêu…"></div><div id="findOut"></div>');
+      $('#findQ').oninput=e=>{const q=e.target.value.trim().toLowerCase(); $('#findOut').innerHTML=!q?'':findAll(q).map(r=>`<button class="agenda-row" ${r.date?`data-ux="go" data-date="${r.date}"`:''}><b>${escapeHtml(r.where)}</b><span>${escapeHtml(r.text.slice(0,160))}</span></button>`).join('')||'<p class="me-muted">Không tìm thấy.</p>'; modalStart=formState();};
+    }
+    function editRecord(i) {
+      const x=me().archive[i]; if(!x) return;
+      const area=(k,l,v)=>`<div class="field"><label>${l}</label><textarea data-f="${k}" rows="3">${escapeHtml(v||'')}</textarea></div>`;
+      openModal('Sửa bản ghi',area('now','Hiện tại',x.now)+area('m1','Hình ảnh 1 tháng',x.m1)+area('m3','Hình ảnh 3 tháng',x.m3)+['j1','j3'].map(j=>J.map(([k,l])=>area(`${j}.${k}`,`${l} (${j==='j1'?1:3} tháng)`,x[j]?.[k])).join('')).join(''),'<button class="button" data-action="close-modal">Hủy</button><button class="button primary" id="recSave">Lưu</button>');
+      $('#recSave').onclick=()=>{$$('[data-f]').forEach(f=>{const [a,b]=f.dataset.f.split('.'); if(b)(x[a] ||= {})[b]=f.value.trim(); else x[a]=f.value.trim();}); closeModal();checkpoint('Đã sửa bản ghi');render();};
+    }
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('[data-ux]'); if(!b) return; const a=b.dataset.ux;
+      if(a==='snooze'){localStorage.setItem('myday-snooze',todayKey());render();}
+      else if(a==='tab'){setTab=+b.dataset.i;render();}
+      else if(a==='mtoday'){monthCursor=todayKey().slice(0,7);render();}
+      else if(a==='review') weekReview();
+      else if(a==='find') searchModal();
+      else if(a==='go'){selectedDate=b.dataset.date;currentPage='day';closeModal();render();}
+      else if(a==='rec-edit') editRecord(+b.dataset.i);
+      else if(a==='rec-del'&&confirm('Xóa bản ghi này khỏi kho?')){me().archive.splice(+b.dataset.i,1);checkpoint('Đã xóa bản ghi');render();}
+    });
+    navigator.storage?.persist?.().catch(()=>{});
+    // Nhận xét thói quen và nối mục tiêu: thói quen → mục tiêu 3 tháng → mục tiêu dài hạn.
+    function cycleDays() { const s=me().start; return !s||s>todayKey()?0:daysBetween(s,[todayKey(),addDays(addMonthsKey(s,1),-1)].sort()[0])+1; }
+    const doneDays = h => Object.keys(h.days||{}).filter(k=>k>=me().start);
+    function habitNote(h) { const n=cycleDays(); if(!n) return ''; if(n<=7) return `${doneDays(h).length}/${n} ngày`; const s=habitStats(h).streak; return s?`chuỗi ${s} ngày`:''; }
+    function lifeOf(x) { const m=me(), isLife=id=>m.life.some(l=>l.id===id); if(isLife(x.for)) return x.for; const g=m.goals.find(v=>v.id===x.for); return g&&isLife(g.for)?g.for:''; }
+    function linked(list,x,row) {
+      if(currentPage!=='self') return row;
+      const m=me(), group=(label,items)=>items.length?`<optgroup label="${label}">${items.map(v=>`<option value="${escapeHtml(v.id)}" ${x.for===v.id?'selected':''}>${escapeHtml(v.text)}</option>`).join('')}</optgroup>`:'';
+      const opts=(list==='habits'?group('Mục tiêu 3 tháng',m.goals):'')+group('Mục tiêu dài hạn',m.life);
+      return `<div class="me-row">${row}${opts?`<select class="me-link" data-link="${list}" data-id="${escapeHtml(x.id)}" aria-label="Phục vụ mục tiêu nào"><option value="">+ Nối mục tiêu</option>${opts}</select>`:''}</div>`;
+    }
+    function support(l) {
+      const m=me(), goals=m.goals.filter(g=>g.for===l.id), habits=m.habits.filter(h=>lifeOf(h)===l.id);
+      if(!goals.length&&!habits.length) return '';
+      const days=new Set(habits.flatMap(doneDays)).size;
+      return `<p class="me-support">↳ ${[goals.length&&`Mục tiêu 3 tháng: ${goals.map(g=>g.text).join(', ')}`,habits.length&&`Thói quen: ${habits.map(h=>h.text).join(', ')} (${days} ngày đã làm chu kỳ này)`].filter(Boolean).map(escapeHtml).join(' · ')}</p>`;
+    }
+    document.addEventListener('change',e=>{const t=e.target; if(!t.dataset?.link) return; const x=me()[t.dataset.link].find(v=>v.id===t.dataset.id); if(!x) return; x.for=t.value; checkpoint('Đã nối mục tiêu'); render();});
     function openModal(title,body,actions='') {
-      $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="dismiss-modal" aria-label="Đóng">×</button></div>${body}${actions?`<div class="modal-actions">${actions}</div>`:''}`;
+      $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="dismiss-modal" aria-label="Đóng">×</button></div><div class="modal-body">${body}</div>${actions?`<div class="modal-actions">${actions}</div>`:''}`;
       $('#modalBackdrop').classList.add('show');
       vnDates();
       vnTimes();
       modalStart=formState();
-      const first=$('input,select,textarea,button', $('#modalContent'));
+      const first=$('.modal-body input:not([type=hidden]), .modal-body textarea, .modal-body select', $('#modalContent'))||$('button', $('#modalContent'));
       if(first) setTimeout(()=>first.focus(),30);
     }
     function closeModal() { $('#modalBackdrop').classList.remove('show'); $('#modalContent').innerHTML=''; }
@@ -2168,7 +2286,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
         case 'select-template-day':selectedTemplateDay=Number(el.dataset.day);render();break;
         case 'copy-template-day':openCopyTemplateDay();break;
         case 'bulk-edit-template':openBulkEditTemplate();break;
-        case 'export':exportData();break;
+        case 'export':exportData();localStorage.setItem('myday-backup',todayKey());render();break;
         case 'import':$('#importFile')?.click();break;
         case 'restore-templates':confirmModal('Làm trống toàn bộ thiết lập','Tất cả công việc trong khung giờ, công việc lặp, việc quan trọng, lịch riêng và dấu hoàn thành sẽ bị xóa khỏi không gian làm việc hiện tại. Các mốc giờ 05:30–07:30, 07:30–08:30… vẫn được giữ dưới dạng khung trống. Ứng dụng sẽ sao lưu dữ liệu hiện tại trước khi làm trống.','Làm trống',async()=>{const previous=JSON.parse(JSON.stringify(state));const backupSaved=await saveSafetyCopy('pre-manual-blank-reset',previous);if(!backupSaved){showToast('Không tạo được bản sao lưu. Dữ liệu hiện tại chưa bị thay đổi.',false);return;}undoSnapshot=previous;state=initialState();lastSavedState=JSON.parse(JSON.stringify(previous));checkpoint('Đã làm trống. Lịch cũ đã được sao lưu trên thiết bị.');state.history=[];lastSavedState=JSON.parse(JSON.stringify(state));persist();render();},true);break;
         case 'reset-exception':resetDayModal();break;
@@ -2269,9 +2387,9 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
         const k=`${y}-${pad(m)}-${pad(i)}`,s=dayStats(k);tp+=s.ph;td+=s.dh;
         const blocks=getBlocks(k), imp=importantOn(k), today=k===todayKey(), custom=!!state.exceptions[k], full=s.tt>0&&s.td===s.tt;
         const note=!!(state.notes?.[k]||blocks.some(b=>state.notes?.[`${k}::${b.id}`]));
-        const info=[`${i}/${m}`,today&&'Hôm nay',custom&&'Lịch riêng',note&&'Có ghi chú',full&&'Đã xong hết việc',imp.length&&'Việc quan trọng: '+imp.map(x=>x.title).join(', ')].filter(Boolean).join(' · ');
+        const info=[`${i}/${m}`,today&&'Hôm nay',custom&&'Lịch riêng',note&&'Có ghi chú',full&&'Đã xong hết việc',s.tt&&k<=todayKey()&&s.td+'/'+s.tt+' việc',imp.length&&'Việc quan trọng: '+imp.map(x=>x.title).join(', ')].filter(Boolean).join(' · ');
         const tag=(c,sym,text)=>`<span class="m-tag ${c}">${sym}<span class="tx">${text}</span></span>`;
-        cells+=`<button class="m-cell ${today?'today':''} ${k===selectedDate?'selected':''} ${custom?'custom':''} ${full?'full':''}" data-action="select-date-page" data-date="${k}" title="${escapeHtml(info)}" aria-label="${escapeHtml(info)}"><span class="m-top"><span class="m-d">${i}</span>${today?'<span class="m-now tx">Hôm nay</span>':''}${full?'<span class="m-ok">✓</span>':''}</span>${imp.length?tag('imp','★ ',escapeHtml(imp[0].title)+(imp.length>1?` +${imp.length-1}`:'')):''}${note?tag('','✎ ','Ghi chú'):''}${custom?tag('own','◆ ','Lịch riêng'):''}<span class="m-s">${s.tt?s.td+'/'+s.tt+' việc':''}</span></button>`;
+        cells+=`<button class="m-cell ${today?'today':''} ${k===selectedDate?'selected':''} ${custom?'custom':''} ${full?'full':''}" data-action="select-date-page" data-date="${k}" title="${escapeHtml(info)}" aria-label="${escapeHtml(info)}"><span class="m-top"><span class="m-d">${i}</span>${today?'<span class="m-now tx">Hôm nay</span>':''}${full?'<span class="m-ok">✓</span>':''}</span>${imp.length?tag('imp','★ ',imp.length+' việc quan trọng'):''}${note?tag('','✎ ','Ghi chú'):''}${custom?tag('own','◆ ','Lịch riêng'):''}<span class="m-s">${s.tt&&k<=todayKey()?`<span class="m-bar"><i style="width:${s.td/s.tt*100}%"></i></span>`:''}</span></button>`;
       }
       return `<div class="page-head"><div><div class="eyebrow">LỊCH THEO THÁNG</div><h1>Tháng ${m}/${y}</h1></div><div class="date-tools"><button class="small-btn" data-xact="month-prev" aria-label="Tháng trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="small-btn" data-xact="month-next" aria-label="Tháng sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
       <div class="view-tabs"><button class="view-tab" data-action="switch-page" data-page="day">Ngày</button><button class="view-tab active" data-action="switch-page" data-page="month">Tháng</button></div>
