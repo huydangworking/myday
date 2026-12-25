@@ -544,6 +544,8 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
 .me-link{max-width:170px;border:1px solid var(--line);border-radius:99px;background:#fff;color:#000;padding:4px 8px;font-size:13px}
 .me-support{width:100%;margin:0 0 8px 30px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .me-guide{vertical-align:top;margin-left:6px;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#000;font-size:14px;line-height:1;padding:0}.me-guide:hover{background:#000;color:#fff}.guide-q{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.guide-q small,.guide-q span{font-size:13px;color:var(--muted)}
+.guide-q .link-btn{justify-self:start;padding-left:0}.modal-body .field-hint{display:block;margin-top:4px;line-height:1.5}
+.guide-h{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px}.guide-l{margin:0;padding-left:20px;line-height:1.7;font-size:14px}
 </style>
 </head>
 <body>
@@ -1484,19 +1486,19 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
     function checkRow(list,x,checked,extra='',off=false) { return `<label class="me-item"><input type="checkbox" data-self="${list}" data-id="${escapeHtml(x.id)}" ${checked?'checked':''} ${off?'disabled':''}><span>${escapeHtml(x.text)}</span><small>${extra}</small></label>`; }
     function habitRows(date) {
       const m=me(), on=m.start&&date>=m.start&&date<addMonthsKey(m.start,1)&&date<=todayKey();
-      return m.habits.map(h=>linked('habits',h,checkRow('habits',h,h.days?.[date],habitNote(h),!on))).join('')||'<p class="me-muted">Chưa có thói quen.</p>';
+      return m.habits.map(h=>linked('habits',h,checkRow('habits',h,h.days?.[date],habitNote(h),!on))).join('')||'<p class="me-muted">Mỗi ngày bạn làm được việc nhỏ gì?</p>';
     }
     function meCard(title,kind,body) { return `<section class="panel me-card"><div class="panel-head"><h2>${title}</h2><button class="link-btn" data-self-edit="${kind}">${kind==='life'?'+ Thêm':'Sửa'}</button></div>${body}${kind==='m1'?journalBlock('j1'):kind==='m3'?journalBlock('j3'):''}</section>`; }
     function renderSelf() {
-      const m=me(), text=v=>v?`<p class="me-text">${escapeHtml(v)}</p>`:'<p class="me-muted">Bấm “Sửa” để mô tả.</p>';
+      const m=me(), text=(v,k)=>v?`<p class="me-text">${escapeHtml(v)}</p>`:`<p class="me-muted">${askFor(k,'meText')[3]} Bấm “Sửa” để viết.</p>`;
       const started=m.start&&m.start<=todayKey(), rate=habitRate(), gr=goalRate();
       const pace1=rate>=80?'Đang rất đều':rate>=50?'Đang hình thành':'Thử làm bản nhỏ hơn';
       const pace3=started&&m.goals.length?(gr+10>=countdown(3).pct?'Đúng nhịp':'Đang chậm hơn thời gian'):'';
-      return `<div class="page-head nav-head"><div><div class="eyebrow">${m.start?'Chu kỳ từ '+formatDate(m.start,true):'Chưa bắt đầu chu kỳ'}</div><h1>Hình ảnh bản thân<button class="me-guide" data-guide aria-label="Ba câu hỏi gợi ý" title="Ba câu hỏi gợi ý">✳</button></h1></div><div class="nav-tools"><button class="button" data-self-edit="start">Ngày bắt đầu</button><button class="button" data-arch="save">Lưu bản ghi</button>${started?'<button class="button" data-self-edit="close">Chu kỳ mới</button>':''}</div></div>
+      return `<div class="page-head nav-head"><div><div class="eyebrow">${m.start?'Chu kỳ từ '+formatDate(m.start,true):'Chưa bắt đầu chu kỳ'}</div><h1>Hình ảnh bản thân<button class="me-guide" data-guide aria-label="Viết gì vào đâu?" title="Viết gì vào đâu?">✳</button></h1></div><div class="nav-tools"><button class="button" data-self-edit="start">Ngày bắt đầu</button><button class="button" data-arch="save">Lưu bản ghi</button>${started?'<button class="button" data-self-edit="close">Chu kỳ mới</button>':''}</div></div>
       ${meCard('Mục tiêu dài hạn','life',lifeRows())}
-      <div class="me-grid">${meCard('Hiện tại','now',text(m.now))}
-      ${meCard('1 tháng tới','m1',text(m.m1)+runnerBar(1)+`<h3>Thói quen hôm nay</h3>${habitRows(todayKey())}${started&&m.habits.length?`<p class="me-muted">${cycleDays()<=7?'7 ngày đầu chỉ đếm, chưa nhận xét. Cứ làm đều nhé.':`Đều đặn ${rate}% (đến hôm qua) · ${pace1}`}</p>`:''}`)}
-      ${meCard('3 tháng tới','m3',text(m.m3)+runnerBar(3)+`<h3>Mục tiêu ngắn hạn</h3>${m.goals.map(x=>linked('goals',x,checkRow('goals',x,x.done))).join('')||'<p class="me-muted">Chưa có mục tiêu.</p>'}${m.goals.length?`<p class="me-muted">Đạt ${gr}%${pace3?' · '+pace3:''}</p>`:''}`)}</div>
+      <div class="me-grid">${meCard('Hiện tại','now',text(m.now,'now'))}
+      ${meCard('1 tháng tới','m1',text(m.m1,'m1')+runnerBar(1)+`<h3>Thói quen hôm nay</h3>${habitRows(todayKey())}${started&&m.habits.length?`<p class="me-muted">${cycleDays()<=7?'7 ngày đầu chỉ đếm, chưa nhận xét. Cứ làm đều nhé.':`Đều đặn ${rate}% (đến hôm qua) · ${pace1}`}</p>`:''}`)}
+      ${meCard('3 tháng tới','m3',text(m.m3,'m3')+runnerBar(3)+`<h3>Mục tiêu ngắn hạn</h3>${m.goals.map(x=>linked('goals',x,checkRow('goals',x,x.done))).join('')||'<p class="me-muted">3 tháng nữa bạn muốn có được gì?</p>'}${m.goals.length?`<p class="me-muted">Đạt ${gr}%${pace3?' · '+pace3:''}</p>`:''}`)}</div>
       ${archiveList()}`;
     }
     function milestones(k) { const m=me(), a=m.start;
@@ -1522,7 +1524,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       let body;
       if(kind==='start') body=`<div class="field"><label>Ngày bắt đầu</label><input type="date" id="meStart" value="${m.start||todayKey()}"><span class="field-hint">Mốc 1 tháng và 3 tháng tính từ ngày này.</span></div>`;
       else if(kind==='close') body='<p>Lưu kết quả chu kỳ này vào “Chu kỳ trước”. Mục tiêu chưa đạt và thói quen được giữ lại, lượt đánh dấu được làm mới.</p>';
-      else body=(kind==='life'?'':area('meText','Mô tả hình ảnh',m[kind]))+(lists[kind]?area('meList',lists[kind][1],lines(m[lists[kind][0]]),warn):'');
+      else body=(kind==='life'?'':area('meText','Mô tả',m[kind],askHint(kind,'meText')))+(lists[kind]?area('meList',lists[kind][1],lines(m[lists[kind][0]]),(askHint(kind,'meList')+' '+warn).trim()):'');
       openModal(kind==='start'?'Bắt đầu chu kỳ':kind==='close'?'Kết thúc chu kỳ':'Cập nhật',body,cancel);
       $('#meSave').onclick=()=>{
         const s=me();
@@ -1836,10 +1838,20 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       return `<p class="me-support">↳ ${[goals.length&&`Mục tiêu 3 tháng: ${goals.map(g=>g.text).join(', ')}`,habits.length&&`Thói quen: ${habits.map(h=>h.text).join(', ')} (${days} ngày đã làm chu kỳ này)`].filter(Boolean).map(escapeHtml).join(' · ')}</p>`;
     }
     document.addEventListener('change',e=>{const t=e.target; if(!t.dataset?.link) return; const x=me()[t.dataset.link].find(v=>v.id===t.dataset.id); if(!x) return; x.for=t.value; checkpoint('Đã nối mục tiêu'); render();});
+    // Năm câu hỏi theo thứ tự nên trả lời: [ô cần điền, khung sửa, con trỏ, câu hỏi, giải thích]
+    const ASK=[
+      ['Ô “Hiện tại”','now','meText','Bây giờ mình chưa vui với điều gì?','Kể thật chuyện đang xảy ra, giống như chụp một tấm ảnh của mình hôm nay.'],
+      ['“3 tháng tới” → Mục tiêu ngắn hạn','m3','meList','3 tháng nữa mình muốn có được gì?','Thứ đếm được hoặc nhìn thấy được, đến ngày hẹn biết ngay là xong hay chưa. Mỗi dòng một điều, chỉ 1 đến 3 điều.'],
+      ['“3 tháng tới” → Mô tả','m3','meText','3 tháng nữa, mỗi ngày của mình khác bây giờ chỗ nào?','Mình sẽ làm thêm việc gì, bỏ được thói gì, thấy trong người ra sao. Mỗi ý một dòng, bắt đầu bằng “Mình sẽ…”.'],
+      ['“1 tháng tới” → Mô tả','m1','meText','1 tháng nữa mình muốn làm xong được gì?','Một phần nhỏ của điều đã viết ở câu 2. Nhỏ thôi để chắc là làm được.'],
+      ['“1 tháng tới” → Thói quen','m1','meList','Mỗi ngày mình làm việc nhỏ gì?','Nhỏ tới mức hôm mệt vẫn làm được. Mỗi dòng một việc, nên bắt đầu với 1 đến 2 việc.']];
+    const askFor=(kind,field)=>ASK.find(a=>a[1]===kind&&a[2]===field);
+    const askHint=(kind,field)=>{const a=askFor(kind,field);return a?`${a[3]} ${a[4]}`:'';};
     document.addEventListener('click',e=>{
+      const go=e.target.closest('[data-fill]');
+      if(go){const a=ASK[+go.dataset.fill];closeModal();editSelf(a[1]);setTimeout(()=>$('#'+a[2])?.focus(),60);return;}
       if(!e.target.closest('[data-guide]')) return;
-      const q=[['Hình ảnh bản thân','3 tháng nữa mình là người thế nào?','Mình là người chăm sóc cơ thể.'],['Mục tiêu','Bằng chứng nào cho thấy mình đã như vậy?','Tập đủ 36 buổi trong 3 tháng.'],['Thói quen','Hôm nay mình làm gì?','Tập theo lịch.']];
-      openModal('Khi chưa biết viết gì',q.map(([a,b,c],i)=>`<div class="guide-q"><small>${i+1}. ${a}</small><strong>${b}</strong><span>Ví dụ: ${c}</span></div>`).join('')+'<p class="me-muted">Mẹo: đến hạn mà trả lời được “đạt” hay “chưa” thì đó là mục tiêu. Nếu nó tả con người và cách sống của bạn thì đó là hình ảnh.</p><p class="me-muted">Đang rối? Chỉ chọn một hoặc hai mảng quan trọng nhất cho 3 tháng này.</p>','<button class="button primary" data-action="close-modal">Đã hiểu</button>');
+      openModal('Viết gì vào đâu?','<p class="me-muted">Trả lời lần lượt từ 1 đến 5. Mỗi lần chỉ nghĩ về một chuyện (học, sức khỏe, tiền…). Bí câu nào thì bỏ trống, mai viết tiếp.</p>'+ASK.map((a,i)=>`<div class="guide-q"><small>Câu ${i+1} · điền vào ${a[0]}</small><strong>${a[3]}</strong><span>${a[4]}</span><button class="link-btn" data-fill="${i}">Điền ngay →</button></div>`).join('')+'<h3 class="guide-h">Viết vào đâu</h3><ol class="guide-l"><li>Bấm “Sửa” ở ô <b>Hiện tại</b>, viết câu 1.</li><li>Bấm “Sửa” ở ô <b>3 tháng tới</b>: ô trên viết câu 3, ô “Mục tiêu ngắn hạn” viết câu 2.</li><li>Bấm “Sửa” ở ô <b>1 tháng tới</b>: ô trên viết câu 4, ô “Thói quen” viết câu 5.</li><li>Bấm “Lưu” sau mỗi ô, rồi bấm “Ngày bắt đầu” để đồng hồ đếm ngược chạy.</li></ol><h3 class="guide-h">Để dễ làm hơn</h3><ul class="guide-l"><li>Nhắm mắt nghĩ về một ngày của 3 tháng sau: sáng dậy làm gì, tối trước khi ngủ thấy sao.</li><li>Lần đầu chỉ chọn một chuyện. Làm quen rồi mới thêm.</li><li>Thói quen chỉ cần 5 đến 10 phút, và gắn vào việc đã có: “Ăn tối xong thì mình…”.</li><li>Lỡ nghỉ một ngày không sao, hôm sau làm lại.</li><li>Viết chưa hay cũng được. Cuối tuần đọc lại rồi sửa.</li></ul><p class="me-muted">“Mục tiêu dài hạn” là điều to lớn bạn muốn trong đời, không cần hẹn ngày.</p>','<button class="button primary" data-action="close-modal">Đã hiểu</button>');
     });
     function openModal(title,body,actions='') {
       $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="dismiss-modal" aria-label="Đóng">×</button></div><div class="modal-body">${body}</div>${actions?`<div class="modal-actions">${actions}</div>`:''}`;
