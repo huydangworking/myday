@@ -546,6 +546,9 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
 .me-guide{vertical-align:top;margin-left:6px;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#000;font-size:14px;line-height:1;padding:0}.me-guide:hover{background:#000;color:#fff}.guide-q{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.guide-q small,.guide-q span{font-size:13px;color:var(--muted)}
 .guide-q .link-btn{justify-self:start;padding-left:0}.modal-body .field-hint{display:block;margin-top:4px;line-height:1.5}
 .guide-h{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px}.guide-l{margin:0;padding-left:20px;line-height:1.7;font-size:14px}
+#mainContent .me-card>.me-text:not([data-view]){display:block;-webkit-line-clamp:unset;overflow:visible}
+.more{display:block;padding-left:0;margin:4px 0 8px}
+.me-row>.me-item{flex-basis:100%}.me-link{max-width:100%;margin:0 0 6px 30px}
 </style>
 </head>
 <body>
@@ -1776,6 +1779,8 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
         $('.col-side',main)?.insertAdjacentHTML('beforeend',`<button class="button ${sunday?'primary':''}" style="order:98" data-ux="review">Tổng kết tuần</button>`);
         if(lastPage!=='day'&&selectedDate===todayKey()) setTimeout(()=>$('.block-card.now')?.scrollIntoView({block:'nearest'}),50);
       }
+      // chỗ nào còn rút gọn (ghi chú, nhật ký) thì có nút nói rõ là còn nữa
+      $$('.note-text, .me-text',main).forEach(el=>{if(el.scrollHeight>el.clientHeight+2) el.insertAdjacentHTML('afterend','<button class="link-btn more" data-more>Xem đầy đủ →</button>');});
       lastPage=page;
     }
     function weekReview() {
@@ -1819,6 +1824,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       else if(a==='rec-edit') editRecord(+b.dataset.i);
       else if(a==='rec-del'&&confirm('Xóa bản ghi này khỏi kho?')){me().archive.splice(+b.dataset.i,1);checkpoint('Đã xóa bản ghi');render();}
     });
+    document.addEventListener('click',e=>{const b=e.target.closest('[data-more]'); if(b) b.previousElementSibling?.click();});
     navigator.storage?.persist?.().catch(()=>{});
     // Nhận xét thói quen và nối mục tiêu: thói quen → mục tiêu 3 tháng → mục tiêu dài hạn.
     function cycleDays() { const s=me().start; return !s||s>todayKey()?0:daysBetween(s,[todayKey(),addDays(addMonthsKey(s,1),-1)].sort()[0])+1; }
