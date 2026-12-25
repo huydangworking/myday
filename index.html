@@ -543,6 +543,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
 .me-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.me-row>.me-item{flex:1;min-width:180px}
 .me-link{max-width:170px;border:1px solid var(--line);border-radius:99px;background:#fff;color:#000;padding:4px 8px;font-size:13px}
 .me-support{width:100%;margin:0 0 8px 30px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.me-guide{vertical-align:top;margin-left:6px;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#000;font-size:14px;line-height:1;padding:0}.me-guide:hover{background:#000;color:#fff}.guide-q{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.guide-q small,.guide-q span{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1491,7 +1492,7 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       const started=m.start&&m.start<=todayKey(), rate=habitRate(), gr=goalRate();
       const pace1=rate>=80?'Đang rất đều':rate>=50?'Đang hình thành':'Thử làm bản nhỏ hơn';
       const pace3=started&&m.goals.length?(gr+10>=countdown(3).pct?'Đúng nhịp':'Đang chậm hơn thời gian'):'';
-      return `<div class="page-head nav-head"><div><div class="eyebrow">${m.start?'Chu kỳ từ '+formatDate(m.start,true):'Chưa bắt đầu chu kỳ'}</div><h1>Hình ảnh bản thân</h1></div><div class="nav-tools"><button class="button" data-self-edit="start">Ngày bắt đầu</button><button class="button" data-arch="save">Lưu bản ghi</button>${started?'<button class="button" data-self-edit="close">Chu kỳ mới</button>':''}</div></div>
+      return `<div class="page-head nav-head"><div><div class="eyebrow">${m.start?'Chu kỳ từ '+formatDate(m.start,true):'Chưa bắt đầu chu kỳ'}</div><h1>Hình ảnh bản thân<button class="me-guide" data-guide aria-label="Ba câu hỏi gợi ý" title="Ba câu hỏi gợi ý">✳</button></h1></div><div class="nav-tools"><button class="button" data-self-edit="start">Ngày bắt đầu</button><button class="button" data-arch="save">Lưu bản ghi</button>${started?'<button class="button" data-self-edit="close">Chu kỳ mới</button>':''}</div></div>
       ${meCard('Mục tiêu dài hạn','life',lifeRows())}
       <div class="me-grid">${meCard('Hiện tại','now',text(m.now))}
       ${meCard('1 tháng tới','m1',text(m.m1)+runnerBar(1)+`<h3>Thói quen hôm nay</h3>${habitRows(todayKey())}${started&&m.habits.length?`<p class="me-muted">${cycleDays()<=7?'7 ngày đầu chỉ đếm, chưa nhận xét. Cứ làm đều nhé.':`Đều đặn ${rate}% (đến hôm qua) · ${pace1}`}</p>`:''}`)}
@@ -1835,6 +1836,11 @@ body,.app-shell{min-height:calc(100vh / var(--z))}
       return `<p class="me-support">↳ ${[goals.length&&`Mục tiêu 3 tháng: ${goals.map(g=>g.text).join(', ')}`,habits.length&&`Thói quen: ${habits.map(h=>h.text).join(', ')} (${days} ngày đã làm chu kỳ này)`].filter(Boolean).map(escapeHtml).join(' · ')}</p>`;
     }
     document.addEventListener('change',e=>{const t=e.target; if(!t.dataset?.link) return; const x=me()[t.dataset.link].find(v=>v.id===t.dataset.id); if(!x) return; x.for=t.value; checkpoint('Đã nối mục tiêu'); render();});
+    document.addEventListener('click',e=>{
+      if(!e.target.closest('[data-guide]')) return;
+      const q=[['Hình ảnh bản thân','3 tháng nữa mình là người thế nào?','Mình là người chăm sóc cơ thể.'],['Mục tiêu','Bằng chứng nào cho thấy mình đã như vậy?','Tập đủ 36 buổi trong 3 tháng.'],['Thói quen','Hôm nay mình làm gì?','Tập theo lịch.']];
+      openModal('Khi chưa biết viết gì',q.map(([a,b,c],i)=>`<div class="guide-q"><small>${i+1}. ${a}</small><strong>${b}</strong><span>Ví dụ: ${c}</span></div>`).join('')+'<p class="me-muted">Mẹo: đến hạn mà trả lời được “đạt” hay “chưa” thì đó là mục tiêu. Nếu nó tả con người và cách sống của bạn thì đó là hình ảnh.</p><p class="me-muted">Đang rối? Chỉ chọn một hoặc hai mảng quan trọng nhất cho 3 tháng này.</p>','<button class="button primary" data-action="close-modal">Đã hiểu</button>');
+    });
     function openModal(title,body,actions='') {
       $('#modalContent').innerHTML=`<div class="modal-head"><div class="modal-title" id="modalTitle">${title}</div><button class="icon-btn" data-action="dismiss-modal" aria-label="Đóng">×</button></div><div class="modal-body">${body}</div>${actions?`<div class="modal-actions">${actions}</div>`:''}`;
       $('#modalBackdrop').classList.add('show');
